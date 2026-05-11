@@ -8,7 +8,7 @@ export default async function SettingsPage() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Platform Settings</h1>
-          <p className="page-subtitle">Configure your Servio installation</p>
+          <p className="page-subtitle">Configure your Atithira installation</p>
         </div>
       </div>
 
@@ -40,11 +40,11 @@ export default async function SettingsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="label">Platform Name</label>
-              <input className="input" defaultValue="Servio" disabled />
+              <input className="input" defaultValue="Atithira" disabled />
             </div>
             <div>
               <label className="label">Root Domain</label>
-              <input className="input" defaultValue="servio.com" disabled />
+              <input className="input" defaultValue="atithira.com" disabled />
               <p className="help">Tenant subdomains are issued under this root.</p>
             </div>
           </div>

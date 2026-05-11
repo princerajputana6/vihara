@@ -50,7 +50,7 @@ export default async function TenantsPage() {
                 <div className="min-w-0">
                   <p className="font-semibold text-slate-900">{t.name}</p>
                   <p className="text-xs text-slate-500 truncate">
-                    {t.subdomain}.servio.com · {t.type} · {t.contact?.email ?? "—"}
+                    {t.subdomain}.atithira.com · {t.type} · {t.contact?.email ?? "—"}
                   </p>
                 </div>
               </div>
@@ -60,7 +60,7 @@ export default async function TenantsPage() {
                   {t.status}
                 </span>
                 <a
-                  href={`http://${t.subdomain}.servio.local:3000`}
+                  href={`http://${t.subdomain}.atithira.local:3000`}
                   className="btn-ghost text-xs"
                   target="_blank"
                   rel="noreferrer"

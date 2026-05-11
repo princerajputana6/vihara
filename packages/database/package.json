@@ -1,5 +1,5 @@
 {
-  "name": "@servio/database",
+  "name": "@atithira/database",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -12,8 +12,8 @@
     "inspect": "tsx scripts/inspect.ts"
   },
   "dependencies": {
-    "@servio/shared-types": "1.0.0",
-    "@servio/shared-utils": "1.0.0",
+    "@atithira/shared-types": "1.0.0",
+    "@atithira/shared-utils": "1.0.0",
     "bcryptjs": "^2.4.3",
     "mongoose": "^8.8.0"
   },

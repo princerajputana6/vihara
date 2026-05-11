@@ -105,7 +105,7 @@ export function ApplicationsClient({ initial }: { initial: Row[] }) {
               <tr key={r._id} className="border-t border-slate-100">
                 <td className="py-3 px-4">
                   <div className="font-medium text-slate-900">{r.businessName}</div>
-                  <div className="text-xs text-slate-500 font-mono">{r.proposedSlug}.servio.com</div>
+                  <div className="text-xs text-slate-500 font-mono">{r.proposedSlug}.atithira.com</div>
                   <div className="text-[10px] uppercase tracking-wide text-slate-400 mt-0.5">{r.businessType}</div>
                 </td>
                 <td className="py-3 px-4">
@@ -138,7 +138,7 @@ export function ApplicationsClient({ initial }: { initial: Row[] }) {
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between border-b border-slate-100 py-2">
                 <dt className="text-slate-500">Login URL</dt>
-                <dd className="font-mono text-slate-900">{credentials.slug}.servio.com/auth/login</dd>
+                <dd className="font-mono text-slate-900">{credentials.slug}.atithira.com/auth/login</dd>
               </div>
               <div className="flex justify-between border-b border-slate-100 py-2">
                 <dt className="text-slate-500">Email</dt>
@@ -152,7 +152,7 @@ export function ApplicationsClient({ initial }: { initial: Row[] }) {
             <button
               onClick={() => {
                 void navigator.clipboard?.writeText(
-                  `URL: https://${credentials.slug}.servio.com/auth/login\nEmail: ${credentials.email}\nPassword: ${credentials.password}`,
+                  `URL: https://${credentials.slug}.atithira.com/auth/login\nEmail: ${credentials.email}\nPassword: ${credentials.password}`,
                 );
               }}
               className="btn-secondary w-full mt-3"
@@ -217,7 +217,7 @@ function ReviewDialog({
         <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white">
           <div>
             <h2 className="font-semibold text-lg">{row.businessName}</h2>
-            <p className="text-xs text-slate-500 font-mono">{row.proposedSlug}.servio.com</p>
+            <p className="text-xs text-slate-500 font-mono">{row.proposedSlug}.atithira.com</p>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700"><X size={20} /></button>
         </div>

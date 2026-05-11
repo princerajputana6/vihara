@@ -1,7 +1,7 @@
 import jwt, { type SignOptions, type JwtPayload } from "jsonwebtoken";
 import { randomBytes } from "node:crypto";
 import { requireEnv, optionalEnv } from "./env.js";
-import type { JwtAccessPayload, JwtRefreshPayload, Role } from "@servio/shared-types";
+import type { JwtAccessPayload, JwtRefreshPayload, Role } from "@atithira/shared-types";
 
 export function signAccessToken(payload: Omit<JwtAccessPayload, "iat" | "exp">): string {
   const secret = requireEnv("JWT_SECRET");

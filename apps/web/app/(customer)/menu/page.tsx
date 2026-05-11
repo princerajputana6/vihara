@@ -57,7 +57,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-amber-50/40 to-white p-6">
         <div className="card text-center max-w-md">
-          <h1 className="font-display text-3xl text-slate-900 mb-2">Servio</h1>
+          <h1 className="font-display text-3xl text-slate-900 mb-2">Atithira</h1>
           <p className="text-slate-600">We couldn't load this menu. Please ask staff for help.</p>
         </div>
       </div>

@@ -145,7 +145,7 @@ export function PartnerForm() {
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label="Business name *" value={form.businessName} onChange={(v) => set("businessName", v)} required />
           <Field label="Legal entity name" value={form.legalName} onChange={(v) => set("legalName", v)} />
-          <Field label="Proposed subdomain *" hint="Will become <slug>.servio.com" value={form.proposedSlug} onChange={(v) => set("proposedSlug", v)} required />
+          <Field label="Proposed subdomain *" hint="Will become <slug>.atithira.com" value={form.proposedSlug} onChange={(v) => set("proposedSlug", v)} required />
           <Field label="Website" value={form.website} onChange={(v) => set("website", v)} placeholder="https://" />
           <Field label="GST number" value={form.gstNumber} onChange={(v) => set("gstNumber", v)} />
           <Field label="PAN" value={form.panNumber} onChange={(v) => set("panNumber", v)} />

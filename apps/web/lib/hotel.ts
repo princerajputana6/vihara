@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { connectDb, Hotel } from "@servio/database";
+import { connectDb, Hotel } from "@atithira/database";
 import { getSession } from "./session";
 
 /**

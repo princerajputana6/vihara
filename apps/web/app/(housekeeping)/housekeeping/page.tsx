@@ -1,4 +1,4 @@
-import { connectDb, HousekeepingTask } from "@servio/database";
+import { connectDb, HousekeepingTask } from "@atithira/database";
 import { getActiveHotel } from "@/lib/hotel";
 
 interface Task {

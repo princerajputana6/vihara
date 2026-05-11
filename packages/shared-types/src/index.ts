@@ -1,5 +1,5 @@
 // =============================================================================
-// Servio shared types — used across services and Next.js app
+// Atithira shared types — used across services and Next.js app
 // =============================================================================
 
 // ---------- Roles ----------

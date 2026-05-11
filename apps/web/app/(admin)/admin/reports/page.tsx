@@ -1,4 +1,4 @@
-import { connectDb, Order, Booking, Payment } from "@servio/database";
+import { connectDb, Order, Booking, Payment } from "@atithira/database";
 import { getActiveHotel } from "@/lib/hotel";
 
 interface OrderRow { _id: string; orderNumber: string; status: string; pricing?: { total?: number }; timeline?: { placedAt?: string }; orderType?: string }

@@ -1,21 +1,21 @@
 /**
- * Read JWT from `servio_access` cookie on the server. Decoding is
+ * Read JWT from `atithira_access` cookie on the server. Decoding is
  * unverified — middleware already gates access; trusting cookie payload here
  * is fine for hints (role, hotelSlug, name) but never for authorization.
  */
 import { cookies } from "next/headers";
-import type { JwtAccessPayload } from "@servio/shared-types";
+import type { JwtAccessPayload } from "@atithira/shared-types";
 
 export async function getSession(): Promise<JwtAccessPayload | null> {
   const c = await cookies();
-  const token = c.get("servio_access")?.value;
+  const token = c.get("atithira_access")?.value;
   if (!token) return null;
   return decodeJwtUnverified(token);
 }
 
 export async function getAccessToken(): Promise<string | null> {
   const c = await cookies();
-  return c.get("servio_access")?.value ?? null;
+  return c.get("atithira_access")?.value ?? null;
 }
 
 export function decodeJwtUnverified(token: string): JwtAccessPayload | null {

@@ -58,7 +58,10 @@
       "Bash(curl -s -b /tmp/admin.txt \"http://localhost:3000/kitchen\")",
       "Bash(curl -s -b /tmp/admin.txt http://localhost:3000/kitchen -o /dev/null -w \"  /kitchen: HTTP %{http_code}\\\\n\")",
       "Bash(echo \"exit=$?\")",
-      "Bash(npm uninstall *)"
+      "Bash(npm uninstall *)",
+      "Bash(xargs -0 sed -i '' -e 's|@servio/|@atithira/|g' -e 's|servio_access|atithira_access|g' -e 's|servio\\\\.local|atithira.local|g' -e 's|servio\\\\.com|atithira.com|g' -e 's|Servio|Atithira|g' -e 's|\"servio\"|\"atithira\"|g')",
+      "Bash(rm -rf node_modules apps/*/node_modules apps/services/*/node_modules packages/*/node_modules package-lock.json && npm install 2>&1 | tail -15)",
+      "Bash(npx next *)"
     ]
   }
 }

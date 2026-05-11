@@ -8,7 +8,7 @@ import { HttpError } from "./errors.js";
 import { createLogger } from "./logger.js";
 import { optionalEnv, envInt } from "./env.js";
 import { verifyAccessToken } from "./jwt.js";
-import type { JwtAccessPayload, Role } from "@servio/shared-types";
+import type { JwtAccessPayload, Role } from "@atithira/shared-types";
 
 declare module "express-serve-static-core" {
   interface Request {
@@ -38,7 +38,7 @@ export async function startService(opts: ServiceOptions): Promise<Express> {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  const rootDomain = optionalEnv("ROOT_DOMAIN", "servio.local");
+  const rootDomain = optionalEnv("ROOT_DOMAIN", "atithira.local");
   const wildcardRe = new RegExp(
     `^https?://([a-z0-9-]+\\.)?${rootDomain.replace(/\./g, "\\.")}(:\\d+)?$`,
     "i",

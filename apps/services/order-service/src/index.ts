@@ -12,8 +12,8 @@ import {
   optionalEnv,
   requireAuth,
   requireHotel,
-} from "@servio/shared-utils";
-import { connectDb, Order, MenuItem, Hotel, Table, QrCode, Notification } from "@servio/database";
+} from "@atithira/shared-utils";
+import { connectDb, Order, MenuItem, Hotel, Table, QrCode, Notification } from "@atithira/database";
 import { Types } from "mongoose";
 
 const log = createLogger("order-service");

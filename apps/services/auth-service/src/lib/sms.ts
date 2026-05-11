@@ -1,5 +1,5 @@
 import twilio from "twilio";
-import { createLogger, optionalEnv } from "@servio/shared-utils";
+import { createLogger, optionalEnv } from "@atithira/shared-utils";
 
 const log = createLogger("sms");
 

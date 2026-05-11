@@ -3,7 +3,7 @@ const { Schema, model, models } = mongoose;
 
 /**
  * Hotel = Tenant root for multi-tenancy. Each Hotel gets a subdomain
- * (e.g. `taj.servio.com`). All hotel-scoped collections reference hotelId.
+ * (e.g. `taj.atithira.com`). All hotel-scoped collections reference hotelId.
  */
 const HotelSchema = new Schema(
   {

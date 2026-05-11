@@ -25,7 +25,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               <li>✓ Multi-property & multi-restaurant support</li>
             </ul>
           </div>
-          <p className="text-xs text-white/50">© Servio · Built for hospitality, end to end.</p>
+          <p className="text-xs text-white/50">© Atithira · Built for hospitality, end to end.</p>
         </div>
       </div>
 

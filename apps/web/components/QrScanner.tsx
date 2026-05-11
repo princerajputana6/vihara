@@ -6,7 +6,7 @@ import { Camera, AlertCircle, KeyRound, Loader2 } from "lucide-react";
 /**
  * Wraps html5-qrcode in a friendly scanner UI. Accepts:
  *   - bare codes: "a1b2c3d4"
- *   - full URLs:  "http://<slug>.servio.local:3000/?qr=a1b2c3d4"
+ *   - full URLs:  "http://<slug>.atithira.local:3000/?qr=a1b2c3d4"
  *   - JSON:       '{"slug":"taj","qr":"a1b2c3d4"}'
  *
  * On a successful scan, resolves the QR via /api/qr/resolve, then redirects
@@ -74,7 +74,7 @@ export function QrScanner() {
     setErr(null);
     try {
       const code = parseScannedValue(raw);
-      if (!code) throw new Error("That doesn't look like a Servio QR code.");
+      if (!code) throw new Error("That doesn't look like a Atithira QR code.");
       const res = await fetch(`/api/qr/resolve/${encodeURIComponent(code)}`);
       const json = await res.json();
       if (!json.success) throw new Error(json.error?.message ?? "QR code not found");
@@ -162,7 +162,7 @@ export function QrScanner() {
         </div>
 
         <div className="text-center mt-10 text-xs text-slate-400">
-          List your business on Servio?{" "}
+          List your business on Atithira?{" "}
           <a href="/partner" className="text-brand-600 hover:text-brand-700 font-medium">
             Become a partner
           </a>

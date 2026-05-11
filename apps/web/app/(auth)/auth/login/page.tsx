@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 const ROLE_LANDING: Record<string, string> = {
@@ -13,6 +13,14 @@ const ROLE_LANDING: Record<string, string> = {
 };
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="text-center py-10 text-sm text-slate-500">Loading…</div>}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
   const search = useSearchParams();
   const next = search.get("next");
@@ -113,18 +121,18 @@ export default function LoginPage() {
         <div className="grid grid-cols-1 gap-2">
           <button
             type="button"
-            onClick={() => fillCreds("superadmin@servio.com", "Servio@SuperAdmin2026")}
+            onClick={() => fillCreds("superadmin@atithira.com", "Atithira@SuperAdmin2026")}
             className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 hover:border-brand-300 hover:bg-brand-50/30 transition"
           >
-            <span><span className="font-medium text-slate-900">SuperAdmin</span> · superadmin@servio.com</span>
+            <span><span className="font-medium text-slate-900">SuperAdmin</span> · superadmin@atithira.com</span>
             <span className="text-brand-600 font-medium">Use →</span>
           </button>
           <button
             type="button"
-            onClick={() => fillCreds("admin@demo.servio.com", "Demo@Admin2026")}
+            onClick={() => fillCreds("admin@demo.atithira.com", "Demo@Admin2026")}
             className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 hover:border-brand-300 hover:bg-brand-50/30 transition"
           >
-            <span><span className="font-medium text-slate-900">Hotel Admin</span> · admin@demo.servio.com</span>
+            <span><span className="font-medium text-slate-900">Hotel Admin</span> · admin@demo.atithira.com</span>
             <span className="text-brand-600 font-medium">Use →</span>
           </button>
         </div>

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { connectDb, PartnerApplication } from "@servio/database";
+import { connectDb, PartnerApplication } from "@atithira/database";
 import { getSession } from "@/lib/session";
 
 /**

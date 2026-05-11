@@ -78,7 +78,7 @@ export function NewTenantForm() {
             <label className="label">Subdomain (slug) *</label>
             <div className="flex">
               <input className="input rounded-r-none" required value={form.slug} onChange={(e) => update("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} placeholder="grandpalace" />
-              <span className="inline-flex items-center px-3 rounded-r-lg border border-l-0 border-slate-300 bg-slate-50 text-sm text-slate-500">.servio.com</span>
+              <span className="inline-flex items-center px-3 rounded-r-lg border border-l-0 border-slate-300 bg-slate-50 text-sm text-slate-500">.atithira.com</span>
             </div>
             <p className="help">Lowercase letters, numbers, hyphens. Must be unique.</p>
           </div>

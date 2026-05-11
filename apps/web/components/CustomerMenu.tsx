@@ -93,7 +93,7 @@ export function CustomerMenu({
     setPhase("placing");
     setErr(null);
     try {
-      // 1. Create Servio order
+      // 1. Create Atithira order
       const orderRes = await fetch(
         `${process.env.NEXT_PUBLIC_ORDER_SERVICE_URL ?? "http://localhost:4002"}/api/orders/guest`,
         {

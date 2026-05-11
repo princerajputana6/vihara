@@ -4,8 +4,8 @@ import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
-import { connectDb } from "@servio/database";
-import { createLogger, envInt, optionalEnv, fail, HttpError } from "@servio/shared-utils";
+import { connectDb } from "@atithira/database";
+import { createLogger, envInt, optionalEnv, fail, HttpError } from "@atithira/shared-utils";
 import { authRouter } from "./routes/auth.js";
 import { tenantsRouter } from "./routes/tenants.js";
 
@@ -22,7 +22,7 @@ const allowList = optionalEnv("CORS_ORIGINS", "http://localhost:3000")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
-const rootDomain = optionalEnv("ROOT_DOMAIN", "servio.local");
+const rootDomain = optionalEnv("ROOT_DOMAIN", "atithira.local");
 app.use(
   cors({
     credentials: true,

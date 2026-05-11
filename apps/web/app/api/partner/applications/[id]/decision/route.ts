@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { randomBytes } from "node:crypto";
-import { connectDb, PartnerApplication, Hotel, Admin } from "@servio/database";
-import { hashPassword } from "@servio/shared-utils";
+import { connectDb, PartnerApplication, Hotel, Admin } from "@atithira/database";
+import { hashPassword } from "@atithira/shared-utils";
 import { getSession } from "@/lib/session";
 
 /**

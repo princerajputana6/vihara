@@ -4,7 +4,7 @@
  */
 import mongoose from "mongoose";
 import { connectDb, disconnectDb, Hotel } from "../src/index.js";
-import { createLogger, loadEnv } from "@servio/shared-utils";
+import { createLogger, loadEnv } from "@atithira/shared-utils";
 
 loadEnv();
 const log = createLogger("migrate");

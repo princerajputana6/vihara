@@ -1,4 +1,4 @@
-import { connectDb, Room } from "@servio/database";
+import { connectDb, Room } from "@atithira/database";
 import { getActiveHotel } from "@/lib/hotel";
 import { RoomsManager, type RoomRow } from "@/components/RoomsManager";
 

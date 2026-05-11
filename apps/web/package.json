@@ -1,5 +1,5 @@
 {
-  "name": "@servio/web",
+  "name": "@atithira/web",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -10,9 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@servio/database": "1.0.0",
-    "@servio/shared-types": "1.0.0",
-    "@servio/shared-utils": "1.0.0",
+    "@atithira/database": "1.0.0",
+    "@atithira/shared-types": "1.0.0",
+    "@atithira/shared-utils": "1.0.0",
     "clsx": "^2.1.1",
     "html5-qrcode": "^2.3.8",
     "lucide-react": "^0.460.0",

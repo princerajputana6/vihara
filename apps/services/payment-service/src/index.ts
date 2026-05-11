@@ -12,8 +12,8 @@ import {
   optionalEnv,
   requireAuth,
   requireHotel,
-} from "@servio/shared-utils";
-import { connectDb, Payment, Order, Booking } from "@servio/database";
+} from "@atithira/shared-utils";
+import { connectDb, Payment, Order, Booking } from "@atithira/database";
 import { Types } from "mongoose";
 
 const router = Router();
@@ -31,7 +31,7 @@ function razorpay(): Razorpay {
 
 // ---------- Razorpay: create order ----------
 // Public — guests call this to start checkout. Order ownership is recorded
-// inside the Servio Order document by order-service before reaching here.
+// inside the Atithira Order document by order-service before reaching here.
 const createOrderSchema = z.object({
   orderId: z.string().min(1),
   amount: z.number().positive(),

@@ -22,7 +22,7 @@ import {
   Notification,
   Admin,
 } from "../src/index.js";
-import { createLogger, loadEnv, hashPassword, requireEnv, optionalEnv } from "@servio/shared-utils";
+import { createLogger, loadEnv, hashPassword, requireEnv, optionalEnv } from "@atithira/shared-utils";
 import { randomBytes } from "node:crypto";
 
 loadEnv();
@@ -33,8 +33,8 @@ function slugify(s: string): string {
 }
 
 async function seedSuperAdmin() {
-  const email = optionalEnv("SEED_SUPERADMIN_EMAIL", "superadmin@servio.com").toLowerCase();
-  const password = optionalEnv("SEED_SUPERADMIN_PASSWORD", "Servio@SuperAdmin2026");
+  const email = optionalEnv("SEED_SUPERADMIN_EMAIL", "superadmin@atithira.com").toLowerCase();
+  const password = optionalEnv("SEED_SUPERADMIN_PASSWORD", "Atithira@SuperAdmin2026");
   const passwordHash = await hashPassword(password);
 
   const existing = await SuperAdmin.findOne({ email }).exec();
@@ -89,7 +89,7 @@ async function ensureSampleHotel(superadminId: import("mongoose").Types.ObjectId
         country: "India",
         zipCode: "400001",
       },
-      contact: { phone: "9000000000", email: "demo@servio.com" },
+      contact: { phone: "9000000000", email: "demo@atithira.com" },
       hasRestaurant: true,
       restaurantCapacity: 60,
       totalRooms: 20,
@@ -108,7 +108,7 @@ async function ensureSampleAdmin(
   hotel: { _id: import("mongoose").Types.ObjectId },
   superadminId: import("mongoose").Types.ObjectId,
 ) {
-  const email = "admin@demo.servio.com";
+  const email = "admin@demo.atithira.com";
   let admin = await Admin.findOne({ email }).exec();
   if (!admin) {
     admin = await Admin.create({
@@ -143,7 +143,7 @@ async function ensureSampleRestaurant(hotel: { _id: import("mongoose").Types.Obj
       name: "Demo Dining",
       description: "Multi-cuisine restaurant",
       hotelId: hotel._id,
-      email: "dining@demo.servio.com",
+      email: "dining@demo.atithira.com",
       cuisine: ["Indian", "Continental", "Chinese"],
       features: ["dine_in", "takeaway", "delivery", "room_service"],
       isActive: true,
@@ -259,7 +259,7 @@ async function ensureSampleTablesAndQR(
     await ensureSampleAdmin(hotel, sa!._id);
     const restaurant = await ensureSampleRestaurant(hotel);
     await ensureSampleMenu(hotel, restaurant);
-    const rootDomain = optionalEnv("ROOT_DOMAIN", "servio.local");
+    const rootDomain = optionalEnv("ROOT_DOMAIN", "atithira.local");
     await ensureSampleTablesAndQR(
       { _id: hotel._id, subdomain: hotel.subdomain },
       restaurant,
@@ -273,10 +273,10 @@ async function ensureSampleTablesAndQR(
     log.info("════════════════════════════════════════════════════════");
     log.info("  ✅ SEED COMPLETE");
     log.info("════════════════════════════════════════════════════════");
-    log.info(`  SuperAdmin: ${optionalEnv("SEED_SUPERADMIN_EMAIL", "superadmin@servio.com")}`);
-    log.info(`  Password:   ${optionalEnv("SEED_SUPERADMIN_PASSWORD", "Servio@SuperAdmin2026")}`);
-    log.info(`  Demo Admin: admin@demo.servio.com / Demo@Admin2026`);
-    log.info(`  Demo URL:   http://demo.${optionalEnv("ROOT_DOMAIN", "servio.local")}:3000`);
+    log.info(`  SuperAdmin: ${optionalEnv("SEED_SUPERADMIN_EMAIL", "superadmin@atithira.com")}`);
+    log.info(`  Password:   ${optionalEnv("SEED_SUPERADMIN_PASSWORD", "Atithira@SuperAdmin2026")}`);
+    log.info(`  Demo Admin: admin@demo.atithira.com / Demo@Admin2026`);
+    log.info(`  Demo URL:   http://demo.${optionalEnv("ROOT_DOMAIN", "atithira.local")}:3000`);
     log.info("════════════════════════════════════════════════════════");
   } catch (e) {
     log.error({ err: e }, "Seed failed");

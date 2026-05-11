@@ -14,7 +14,7 @@ export async function POST(req: Request) {
 
     const res = NextResponse.json({ success: true, data });
     const isProd = process.env.NODE_ENV === "production";
-    res.cookies.set("servio_access", data.accessToken, {
+    res.cookies.set("atithira_access", data.accessToken, {
       httpOnly: true,
       sameSite: "lax",
       secure: isProd,

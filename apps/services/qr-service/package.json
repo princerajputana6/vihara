@@ -1,5 +1,5 @@
 {
-  "name": "@servio/qr-service",
+  "name": "@atithira/qr-service",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,9 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@servio/database": "1.0.0",
-    "@servio/shared-types": "1.0.0",
-    "@servio/shared-utils": "1.0.0",
+    "@atithira/database": "1.0.0",
+    "@atithira/shared-types": "1.0.0",
+    "@atithira/shared-utils": "1.0.0",
     "express": "^5.0.1",
     "qrcode": "^1.5.4",
     "zod": "^3.23.8"

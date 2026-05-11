@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
 function makeLogoutResponse(req: Request) {
   const url = new URL("/auth/login", req.url);
   const res = NextResponse.redirect(url, { status: 303 });
-  res.cookies.delete("servio_access");
+  res.cookies.delete("atithira_access");
   return res;
 }
 

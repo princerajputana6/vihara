@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { Types } from "mongoose";
-import { connectDb, Room } from "@servio/database";
+import { connectDb, Room } from "@atithira/database";
 import { getSession } from "@/lib/session";
 import { getActiveHotel } from "@/lib/hotel";
 

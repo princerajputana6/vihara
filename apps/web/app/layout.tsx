@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Servio — Hotel & Restaurant ERP",
+  title: "Atithira — Hotel & Restaurant ERP",
   description: "Multi-tenant SaaS platform for hotels and restaurants.",
 };
 

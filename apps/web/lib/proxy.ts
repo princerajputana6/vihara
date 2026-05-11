@@ -14,7 +14,7 @@ export async function proxy<T>(
   init: { method?: string; body?: unknown } = {},
 ): Promise<NextResponse> {
   const c = await cookies();
-  const token = c.get("servio_access")?.value ?? null;
+  const token = c.get("atithira_access")?.value ?? null;
 
   try {
     const data = await callService<T>(service, path, {

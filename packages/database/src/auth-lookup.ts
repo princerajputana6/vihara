@@ -1,4 +1,4 @@
-import type { Role } from "@servio/shared-types";
+import type { Role } from "@atithira/shared-types";
 import { SuperAdmin, type SuperAdminDoc } from "./models/SuperAdmin.js";
 import { Admin, type AdminDoc } from "./models/Admin.js";
 import { Staff, type StaffDoc } from "./models/Staff.js";

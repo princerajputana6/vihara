@@ -1,4 +1,4 @@
-import { connectDb, QrCode, Table, Room, Restaurant } from "@servio/database";
+import { connectDb, QrCode, Table, Room, Restaurant } from "@atithira/database";
 import { getActiveHotel } from "@/lib/hotel";
 import { GenerateQrButton, type QrOption } from "./GenerateQrButton";
 

@@ -41,7 +41,7 @@ export default async function DashboardPage() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Platform Dashboard</h1>
-          <p className="page-subtitle">Real-time view of every tenant on Servio</p>
+          <p className="page-subtitle">Real-time view of every tenant on Atithira</p>
         </div>
         <Link href="/superadmin/tenants/new" className="btn-primary">
           <Plus size={16} /> New Tenant
@@ -87,7 +87,7 @@ export default async function DashboardPage() {
               {tenants.slice(0, 8).map((t) => (
                 <tr key={t._id}>
                   <td className="font-medium text-slate-900">{t.name}</td>
-                  <td className="text-slate-500">{t.slug}.servio.com</td>
+                  <td className="text-slate-500">{t.slug}.atithira.com</td>
                   <td className="capitalize text-slate-600">{t.type ?? "—"}</td>
                   <td><span className="tag-brand capitalize">{t.subscription?.plan ?? "basic"}</span></td>
                   <td>

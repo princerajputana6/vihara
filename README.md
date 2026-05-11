@@ -1,4 +1,4 @@
-# 🏨 Servio — Multi-Tenant Hotel & Restaurant ERP
+# 🏨 Atithira — Multi-Tenant Hotel & Restaurant ERP
 
 Full-stack monorepo: Next.js 15 frontend, 7 microservices, MongoDB Atlas, multi-tenant SaaS via subdomains.
 
@@ -16,9 +16,9 @@ npm run seed
 
 # 4. Add subdomain entries to /etc/hosts (one-time, requires sudo)
 sudo sh -c 'cat >> /etc/hosts <<EOF
-127.0.0.1 servio.local
-127.0.0.1 demo.servio.local
-127.0.0.1 taj-mumbai.servio.local
+127.0.0.1 atithira.local
+127.0.0.1 demo.atithira.local
+127.0.0.1 taj-mumbai.atithira.local
 EOF'
 
 # 5. Start everything
@@ -29,20 +29,20 @@ Then visit:
 
 | URL                                              | Portal                          |
 | ------------------------------------------------ | ------------------------------- |
-| http://servio.local:3000                         | SuperAdmin platform console     |
-| http://demo.servio.local:3000                    | Customer ordering (demo hotel)  |
-| http://demo.servio.local:3000/admin              | Hotel admin dashboard           |
-| http://demo.servio.local:3000/manager            | Manager order board             |
-| http://demo.servio.local:3000/kitchen            | Kitchen display system          |
-| http://demo.servio.local:3000/service            | Service-boy delivery queue      |
-| http://demo.servio.local:3000/inventory          | Inventory stock                 |
-| http://demo.servio.local:3000/housekeeping       | Housekeeping tasks              |
+| http://atithira.local:3000                         | SuperAdmin platform console     |
+| http://demo.atithira.local:3000                    | Customer ordering (demo hotel)  |
+| http://demo.atithira.local:3000/admin              | Hotel admin dashboard           |
+| http://demo.atithira.local:3000/manager            | Manager order board             |
+| http://demo.atithira.local:3000/kitchen            | Kitchen display system          |
+| http://demo.atithira.local:3000/service            | Service-boy delivery queue      |
+| http://demo.atithira.local:3000/inventory          | Inventory stock                 |
+| http://demo.atithira.local:3000/housekeeping       | Housekeeping tasks              |
 
 ### Seeded credentials
 
 ```
-SuperAdmin: superadmin@servio.com  /  Servio@SuperAdmin2026
-Hotel Admin: admin@demo.servio.com /  Demo@Admin2026
+SuperAdmin: superadmin@atithira.com  /  Atithira@SuperAdmin2026
+Hotel Admin: admin@demo.atithira.com /  Demo@Admin2026
 ```
 
 ---
@@ -80,9 +80,9 @@ Hotel Admin: admin@demo.servio.com /  Demo@Admin2026
 
 | Package                 | Purpose                                                |
 | ----------------------- | ------------------------------------------------------ |
-| `@servio/database`      | Mongoose models + connection + migrate/seed scripts    |
-| `@servio/shared-types`  | Cross-service TS types (Role, JWT payload, API envelope) |
-| `@servio/shared-utils`  | env, JWT, bcrypt, logger, errors, express bootstrap, requireAuth middleware |
+| `@atithira/database`      | Mongoose models + connection + migrate/seed scripts    |
+| `@atithira/shared-types`  | Cross-service TS types (Role, JWT payload, API envelope) |
+| `@atithira/shared-utils`  | env, JWT, bcrypt, logger, errors, express bootstrap, requireAuth middleware |
 
 ---
 
@@ -107,7 +107,7 @@ The seed is idempotent. Re-running it:
 ## Auth flow
 
 1. POST `/api/auth/login` → JWT access (15 min) + refresh (7 day) cookie
-2. Next.js middleware reads `servio_access` cookie to gate `/admin`, `/manager`, etc.
+2. Next.js middleware reads `atithira_access` cookie to gate `/admin`, `/manager`, etc.
 3. Each microservice validates the JWT independently via `requireAuth(roles)` middleware
 4. Tenant scoping is automatic — JWT contains `hotelId`, services filter all queries by it
 
@@ -141,7 +141,7 @@ npm run typecheck # tsc --noEmit on every workspace
 docker compose -f infrastructure/docker-compose.yml up -d --build
 ```
 
-DNS: `*.servio.com` → CNAME → load balancer → Nginx (in compose) → Next.js / services.
+DNS: `*.atithira.com` → CNAME → load balancer → Nginx (in compose) → Next.js / services.
 
 ---
 

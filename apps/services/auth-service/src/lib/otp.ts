@@ -1,6 +1,6 @@
 import { randomInt, createHash } from "node:crypto";
-import { Otp } from "@servio/database";
-import { createLogger, optionalEnv } from "@servio/shared-utils";
+import { Otp } from "@atithira/database";
+import { createLogger, optionalEnv } from "@atithira/shared-utils";
 import { sendSms } from "./sms.js";
 import { sendEmail } from "./email.js";
 
@@ -39,13 +39,13 @@ export async function issueOtp(opts: {
   });
 
   if (opts.channel === "sms") {
-    await sendSms(opts.identifier, `Your Servio OTP is: ${code}. Valid for ${TTL_MIN} minutes.`);
+    await sendSms(opts.identifier, `Your Atithira OTP is: ${code}. Valid for ${TTL_MIN} minutes.`);
   } else {
     await sendEmail({
       to: opts.identifier,
-      subject: "Your Servio verification code",
-      text: `Your Servio OTP is: ${code}\nValid for ${TTL_MIN} minutes.`,
-      html: `<p>Your Servio OTP is: <strong>${code}</strong></p><p>Valid for ${TTL_MIN} minutes.</p>`,
+      subject: "Your Atithira verification code",
+      text: `Your Atithira OTP is: ${code}\nValid for ${TTL_MIN} minutes.`,
+      html: `<p>Your Atithira OTP is: <strong>${code}</strong></p><p>Valid for ${TTL_MIN} minutes.</p>`,
     });
   }
 

@@ -12,7 +12,7 @@ import {
   signRefreshToken,
   verifyRefreshToken,
   optionalEnv,
-} from "@servio/shared-utils";
+} from "@atithira/shared-utils";
 import {
   findUserByEmail,
   getHotelSlug,
@@ -21,8 +21,8 @@ import {
   Admin,
   Staff,
   Hotel,
-} from "@servio/database";
-import type { Role } from "@servio/shared-types";
+} from "@atithira/database";
+import type { Role } from "@atithira/shared-types";
 import { issueOtp, verifyOtp } from "../lib/otp.js";
 
 export const authRouter = Router();
@@ -229,7 +229,7 @@ authRouter.get(
   asyncHandler(async (req, res) => {
     const auth = req.get("authorization");
     if (!auth?.startsWith("Bearer ")) throw Unauthorized();
-    const { verifyAccessToken } = await import("@servio/shared-utils");
+    const { verifyAccessToken } = await import("@atithira/shared-utils");
     const payload = verifyAccessToken(auth.slice(7));
 
     let userDoc: unknown = null;

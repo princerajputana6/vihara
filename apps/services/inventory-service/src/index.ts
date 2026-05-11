@@ -9,8 +9,8 @@ import {
   envInt,
   requireAuth,
   requireHotel,
-} from "@servio/shared-utils";
-import { connectDb, Inventory, Notification } from "@servio/database";
+} from "@atithira/shared-utils";
+import { connectDb, Inventory, Notification } from "@atithira/database";
 import { Types } from "mongoose";
 
 const router = Router();

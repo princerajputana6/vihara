@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { callService } from "@/lib/api";
 
-/** Public — verify checkout signature, then mark Servio order paid. */
+/** Public — verify checkout signature, then mark Atithira order paid. */
 export async function POST(req: Request) {
   const body = await req.json();
   try {

@@ -1,5 +1,5 @@
 import type { Response } from "express";
-import type { ApiResponse } from "@servio/shared-types";
+import type { ApiResponse } from "@atithira/shared-types";
 import { HttpError } from "./errors.js";
 
 export function ok<T>(res: Response, data: T, status = 200): Response {

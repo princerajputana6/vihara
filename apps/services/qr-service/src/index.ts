@@ -12,8 +12,8 @@ import {
   optionalEnv,
   requireAuth,
   requireHotel,
-} from "@servio/shared-utils";
-import { connectDb, QrCode, Hotel, Table, Room } from "@servio/database";
+} from "@atithira/shared-utils";
+import { connectDb, QrCode, Hotel, Table, Room } from "@atithira/database";
 import { Types } from "mongoose";
 
 const router = Router();
@@ -40,7 +40,7 @@ router.post(
     if (!hotel) throw NotFound("Hotel not found");
 
     const code = randomBytes(4).toString("hex");
-    const rootDomain = optionalEnv("ROOT_DOMAIN", "servio.local");
+    const rootDomain = optionalEnv("ROOT_DOMAIN", "atithira.local");
     const url = `http://${hotel.subdomain}.${rootDomain}:3000/?qr=${code}`;
     const dataUrl = await QRCode.toDataURL(url, { errorCorrectionLevel: "M", width: 512, margin: 2 });
 

@@ -23,7 +23,7 @@ export default function PartnerLanding() {
         <div className="max-w-6xl mx-auto px-6 pt-16 pb-12 grid md:grid-cols-2 gap-10 items-center">
           <div>
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-medium border border-brand-100">
-              Partner with Servio
+              Partner with Atithira
             </span>
             <h1 className="font-display text-4xl md:text-5xl text-slate-900 mt-4 leading-tight">
               Grow your hotel or restaurant with the complete hospitality OS.
@@ -40,7 +40,7 @@ export default function PartnerLanding() {
                 <span className="text-emerald-600">✓</span> Razorpay-powered guest payments (UPI, card, netbanking)
               </li>
               <li className="flex items-center gap-2">
-                <span className="text-emerald-600">✓</span> Dedicated subdomain on servio.com
+                <span className="text-emerald-600">✓</span> Dedicated subdomain on atithira.com
               </li>
             </ul>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -85,7 +85,7 @@ export default function PartnerLanding() {
       </section>
 
       <footer className="border-t border-slate-200 py-8 text-center text-xs text-slate-500">
-        © Servio · Built for hospitality, end to end.
+        © Atithira · Built for hospitality, end to end.
       </footer>
     </div>
   );

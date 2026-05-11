@@ -12,8 +12,8 @@ import {
   Conflict,
   requireAuth,
   hashPassword,
-} from "@servio/shared-utils";
-import { Hotel, Admin } from "@servio/database";
+} from "@atithira/shared-utils";
+import { Hotel, Admin } from "@atithira/database";
 import { Types } from "mongoose";
 
 export const tenantsRouter = Router();

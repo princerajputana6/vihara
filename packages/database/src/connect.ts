@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { requireEnv, createLogger } from "@servio/shared-utils";
+import { requireEnv, createLogger } from "@atithira/shared-utils";
 
 const log = createLogger("db");
 let connecting: Promise<typeof mongoose> | null = null;

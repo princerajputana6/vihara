@@ -4,16 +4,16 @@ import { NextResponse, type NextRequest } from "next/server";
  * Three responsibilities:
  *  1. Role subdomains (admin.localhost, kitchen.localhost, …) rewrite to the
  *     corresponding route group path so the URL the user sees stays clean.
- *  2. Tenant subdomains (<slug>.servio.com) set x-hotel-slug for customer
+ *  2. Tenant subdomains (<slug>.atithira.com) set x-hotel-slug for customer
  *     pages.
- *  3. Role gates: anything under a guarded prefix requires the servio_access
+ *  3. Role gates: anything under a guarded prefix requires the atithira_access
  *     cookie. The cookie payload (JWT) carries role/hotelId — services
  *     re-verify it via requireAuth.
  *
  * Public paths: /, /menu (after scan), /partner, /auth/*, public APIs.
  */
 
-const ROOT_DOMAIN = process.env.ROOT_DOMAIN || "servio.local";
+const ROOT_DOMAIN = process.env.ROOT_DOMAIN || "atithira.local";
 const DEV_FALLBACK_SLUG = "demo";
 
 const ROLE_SUBDOMAINS = new Set([
@@ -75,7 +75,7 @@ export default function middleware(req: NextRequest) {
   const headers = new Headers(req.headers);
   headers.set("x-hotel-slug", DEV_FALLBACK_SLUG);
 
-  // ---------- Role subdomain (admin.localhost, kitchen.servio.local, …) ----------
+  // ---------- Role subdomain (admin.localhost, kitchen.atithira.local, …) ----------
   if (subdomain && ROLE_SUBDOMAINS.has(subdomain)) {
     if (path.startsWith("/auth/") || path.startsWith("/api/")) {
       return NextResponse.next({ request: { headers } });
@@ -112,7 +112,7 @@ function guardCookie(
   allowed: string[] | undefined,
   rewriteTo?: string,
 ) {
-  const access = req.cookies.get("servio_access")?.value;
+  const access = req.cookies.get("atithira_access")?.value;
   if (!access) {
     const login = new URL("/auth/login", req.url);
     login.searchParams.set("next", req.nextUrl.pathname);

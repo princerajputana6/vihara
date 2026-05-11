@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LogOut, Bell } from "lucide-react";
-import type { JwtAccessPayload } from "@servio/shared-types";
+import type { JwtAccessPayload } from "@atithira/shared-types";
 import { NavLink } from "./NavLink";
 
 export interface PortalNavItem {

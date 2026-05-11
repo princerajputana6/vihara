@@ -1,4 +1,4 @@
-import { connectDb, Restaurant } from "@servio/database";
+import { connectDb, Restaurant } from "@atithira/database";
 import { getActiveHotel } from "@/lib/hotel";
 import { RestaurantsManager, type RestaurantRow } from "@/components/RestaurantsManager";
 

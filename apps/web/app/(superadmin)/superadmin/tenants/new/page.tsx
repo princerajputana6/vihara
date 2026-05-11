@@ -11,7 +11,7 @@ export default function NewTenantPage() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Create new tenant</h1>
-          <p className="page-subtitle">Provision a hotel or restaurant on Servio</p>
+          <p className="page-subtitle">Provision a hotel or restaurant on Atithira</p>
         </div>
       </div>
       <NewTenantForm />

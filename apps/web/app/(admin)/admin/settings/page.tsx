@@ -1,4 +1,4 @@
-import { connectDb, Hotel } from "@servio/database";
+import { connectDb, Hotel } from "@atithira/database";
 import { getActiveHotel } from "@/lib/hotel";
 
 export default async function AdminSettingsPage() {
@@ -27,7 +27,7 @@ export default async function AdminSettingsPage() {
           <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div><dt className="label">Name</dt><dd className="text-slate-900">{hotel.name}</dd></div>
             <div><dt className="label">Slug</dt><dd className="font-mono text-slate-700">{hotel.slug}</dd></div>
-            <div><dt className="label">Subdomain</dt><dd className="text-slate-700">{hotel.subdomain}.servio.com</dd></div>
+            <div><dt className="label">Subdomain</dt><dd className="text-slate-700">{hotel.subdomain}.atithira.com</dd></div>
             <div><dt className="label">Type</dt><dd className="capitalize text-slate-700">{hotel.type}</dd></div>
           </dl>
         </div>

@@ -1,4 +1,4 @@
-import { connectDb, Staff } from "@servio/database";
+import { connectDb, Staff } from "@atithira/database";
 import { getActiveHotel } from "@/lib/hotel";
 import { AddStaffButton } from "./AddStaffButton";
 

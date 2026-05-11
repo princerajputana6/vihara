@@ -1,5 +1,5 @@
 import nodemailer, { type Transporter } from "nodemailer";
-import { createLogger, optionalEnv, envInt } from "@servio/shared-utils";
+import { createLogger, optionalEnv, envInt } from "@atithira/shared-utils";
 
 const log = createLogger("email");
 let transporter: Transporter | null = null;
@@ -26,7 +26,7 @@ export async function sendEmail(opts: {
   html?: string;
 }): Promise<void> {
   const t = getTransporter();
-  const from = optionalEnv("SMTP_FROM", "Servio <no-reply@servio.com>");
+  const from = optionalEnv("SMTP_FROM", "Atithira <no-reply@atithira.com>");
   if (!t) {
     log.warn({ to: opts.to, subject: opts.subject }, "SMTP not configured — email logged (dev fallback)");
     return;

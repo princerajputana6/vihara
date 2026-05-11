@@ -6,8 +6,8 @@ import {
   NotFound,
   envInt,
   requireAuth,
-} from "@servio/shared-utils";
-import { connectDb, Notification } from "@servio/database";
+} from "@atithira/shared-utils";
+import { connectDb, Notification } from "@atithira/database";
 import { Types } from "mongoose";
 
 const router = Router();
