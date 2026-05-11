@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  background: #F8FAFC;          /* slate-50 */
+  color: #0F172A;               /* slate-900 */
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed;
+}
+.btn-primary {
+  @apply btn bg-brand-600 text-white hover:bg-brand-700 focus:ring-brand-500 shadow-sm;
+}
+.btn-secondary {
+  @apply btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 focus:ring-slate-400;
+}
+.btn-ghost {
+  @apply btn text-slate-600 hover:bg-slate-100 focus:ring-slate-400;
+}
+.btn-danger {
+  @apply btn bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-500;
+}
+.btn-gold {
+  @apply btn bg-gold-500 text-white hover:bg-gold-600 focus:ring-gold-400 shadow-sm;
+}
+
+/* ---------- Inputs ---------- */
+.input {
+  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+}
+.label {
+  @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600;
+}
+.help {
+  @apply mt-1 text-xs text-slate-500;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  @apply rounded-xl border border-slate-200 bg-white p-5 shadow-soft;
+}
+.card-header {
+  @apply -mx-5 -mt-5 px-5 py-4 border-b border-slate-200 mb-5 flex items-center justify-between;
+}
+
+/* ---------- Tags / pills ---------- */
+.tag { @apply inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700; }
+.tag-emerald { @apply tag bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200; }
+.tag-amber { @apply tag bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200; }
+.tag-rose { @apply tag bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200; }
+.tag-blue { @apply tag bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200; }
+.tag-brand { @apply tag bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200; }
+
+/* ---------- Tables ---------- */
+.tbl { @apply w-full text-sm; }
+.tbl thead { @apply bg-slate-50; }
+.tbl thead th { @apply text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-600; }
+.tbl tbody td { @apply px-4 py-3 border-t border-slate-100; }
+.tbl tbody tr:hover { @apply bg-slate-50; }
+
+/* ---------- Page header ---------- */
+.page-header {
+  @apply flex items-start justify-between mb-6 pb-6 border-b border-slate-200;
+}
+.page-title {
+  @apply font-display text-3xl text-slate-900 tracking-tight;
+}
+.page-subtitle {
+  @apply text-sm text-slate-500 mt-1;
+}
+
+/* ---------- Stat cards ---------- */
+.stat {
+  @apply card flex items-start justify-between hover:shadow-elevated transition;
+}
+.stat-label { @apply text-xs font-medium uppercase tracking-wide text-slate-500; }
+.stat-value { @apply mt-2 text-2xl font-semibold text-slate-900; }
+.stat-delta-up { @apply text-xs text-emerald-600 font-medium; }
+.stat-delta-down { @apply text-xs text-rose-600 font-medium; }
+
+/* ---------- Sidebar nav item ---------- */
+.nav-item {
+  @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition;
+}
+.nav-item-active {
+  @apply bg-brand-50 text-brand-700 hover:bg-brand-50 hover:text-brand-700 font-medium;
+}
+
+/* Customer-portal specific (light, warm hospitality vibe) */
+.menu-card {
+  @apply rounded-xl border border-slate-200 bg-white p-4 shadow-soft hover:shadow-elevated transition;
+}

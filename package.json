@@ -1,0 +1,33 @@
+{
+  "name": "servio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servio — Multi-tenant Hotel & Restaurant ERP Platform",
+  "workspaces": [
+    "apps/*",
+    "apps/services/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n web,auth,order,menu,qr,inv,notif \"npm:dev:web\" \"npm:dev:auth\" \"npm:dev:order\" \"npm:dev:menu\" \"npm:dev:qr\" \"npm:dev:inv\" \"npm:dev:notif\"",
+    "dev:web": "npm run dev -w @servio/web",
+    "dev:auth": "npm run dev -w @servio/auth-service",
+    "dev:order": "npm run dev -w @servio/order-service",
+    "dev:menu": "npm run dev -w @servio/menu-service",
+    "dev:qr": "npm run dev -w @servio/qr-service",
+    "dev:inv": "npm run dev -w @servio/inventory-service",
+    "dev:notif": "npm run dev -w @servio/notification-service",
+    "build": "npm run build --workspaces --if-present",
+    "seed": "npm run seed -w @servio/database",
+    "migrate": "npm run migrate -w @servio/database",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
