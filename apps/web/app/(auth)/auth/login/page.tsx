@@ -2,6 +2,20 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
+/**
+ * Decide whether to redirect via role-subdomain (admin.example.com) or
+ * via path (/admin). Subdomain mode is used when:
+ *   - We're on localhost (browsers route *.localhost natively)
+ *   - NEXT_PUBLIC_PORTAL_MODE=subdomain (custom domain with wildcard DNS)
+ * Otherwise we fall back to paths — Vercel preview URLs don't have
+ * wildcard subdomain support.
+ */
+function decideSubdomainMode(hostname: string): boolean {
+  if (hostname === "localhost" || hostname.endsWith(".localhost")) return true;
+  if (hostname.endsWith(".vercel.app")) return false;
+  return process.env.NEXT_PUBLIC_PORTAL_MODE === "subdomain";
+}
+
 const ROLE_LANDING: Record<string, string> = {
   superadmin: "superadmin",
   admin: "admin",
@@ -49,11 +63,18 @@ function LoginForm() {
       }
       const sub = ROLE_LANDING[role];
       if (sub && typeof window !== "undefined") {
-        const { hostname, port } = window.location;
+        const { hostname, port, protocol } = window.location;
         const portSuffix = port ? `:${port}` : "";
-        const isLocal = hostname === "localhost" || hostname.endsWith(".localhost");
-        const root = isLocal ? "localhost" : hostname.split(".").slice(-2).join(".");
-        window.location.href = `${window.location.protocol}//${sub}.${root}${portSuffix}`;
+        const useSubdomains = decideSubdomainMode(hostname);
+        if (useSubdomains) {
+          const isLocal = hostname === "localhost" || hostname.endsWith(".localhost");
+          const root = isLocal ? "localhost" : hostname.split(".").slice(-2).join(".");
+          window.location.href = `${protocol}//${sub}.${root}${portSuffix}`;
+        } else {
+          // Path-based: works on Vercel previews and any host without
+          // wildcard-subdomain DNS.
+          window.location.href = `/${sub}`;
+        }
         return;
       }
       router.push("/");

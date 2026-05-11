@@ -1,7 +1,6 @@
 import { ChefHat, ListChecks, Package } from "lucide-react";
-import { redirect } from "next/navigation";
 import { PortalShell } from "@/components/PortalShell";
-import { getSession } from "@/lib/session";
+import { requireRole } from "@/lib/role-guard";
 
 const nav = [
   { label: "KDS", href: "/kitchen", icon: <ChefHat size={16} /> },
@@ -10,10 +9,7 @@ const nav = [
 ];
 
 export default async function KitchenLayout({ children }: { children: React.ReactNode }) {
-  const session = await getSession();
-  if (!session || !["admin", "manager", "kitchen_manager"].includes(session.role)) {
-    redirect("/auth/login");
-  }
+  const session = await requireRole(["admin", "manager", "kitchen_manager"]);
   return (
     <PortalShell title="Kitchen" nav={nav} session={session}>
       {children}

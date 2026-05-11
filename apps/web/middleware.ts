@@ -1,19 +1,28 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Three responsibilities:
- *  1. Role subdomains (admin.localhost, kitchen.localhost, …) rewrite to the
- *     corresponding route group path so the URL the user sees stays clean.
- *  2. Tenant subdomains (<slug>.atithira.com) set x-hotel-slug for customer
- *     pages.
- *  3. Role gates: anything under a guarded prefix requires the atithira_access
- *     cookie. The cookie payload (JWT) carries role/hotelId — services
- *     re-verify it via requireAuth.
+ * Routing model — path-first, subdomain-optional.
  *
- * Public paths: /, /menu (after scan), /partner, /auth/*, public APIs.
+ *  • Path-based access is always supported on every host:
+ *      /auth/login   /admin   /manager   /kitchen   /service
+ *      /inventory    /housekeeping       /superadmin
+ *    This is the canonical pattern for Vercel previews and any host
+ *    without wildcard-subdomain DNS.
+ *
+ *  • If the host resolves to a known role subdomain
+ *    (admin.localhost, kitchen.atithira.com, …) we transparently
+ *    rewrite "/" → "/<role>" so the same pages can be reached either way.
+ *
+ *  • If the host is a tenant subdomain (<slug>.atithira.com) we set
+ *    x-hotel-slug for customer-facing pages.
+ *
+ *  • Guarded prefixes require the atithira_access cookie. The cookie's
+ *    JWT carries role + hotelId; the matching layout re-checks role and
+ *    redirects to /auth/login if it's the wrong one. Microservices
+ *    re-verify the JWT on every API call.
  */
 
-const ROOT_DOMAIN = process.env.ROOT_DOMAIN || "atithira.local";
+const ROOT_DOMAIN = (process.env.ROOT_DOMAIN || "atithira.local").toLowerCase();
 const DEV_FALLBACK_SLUG = "demo";
 
 const ROLE_SUBDOMAINS = new Set([
@@ -64,18 +73,24 @@ export const config = {
 export default function middleware(req: NextRequest) {
   const url = req.nextUrl;
   const hostHeader = req.headers.get("host") ?? "";
-  const host = hostHeader.split(":")[0];
+  const host = hostHeader.split(":")[0].toLowerCase();
   const path = url.pathname;
 
-  if (path.startsWith("/_next") || path === "/favicon.ico") {
+  // Static / framework assets — always pass through
+  if (path.startsWith("/_next") || path === "/favicon.ico" || path === "/robots.txt") {
     return NextResponse.next();
   }
 
   const { isLocalhost, subdomain } = parseHost(host);
   const headers = new Headers(req.headers);
-  headers.set("x-hotel-slug", DEV_FALLBACK_SLUG);
+
+  // Default hotel-slug header:
+  //  • localhost dev  → "demo"  (so single-tenant dev "just works")
+  //  • everywhere else → empty  (getActiveHotel falls back to JWT.hotelId)
+  headers.set("x-hotel-slug", isLocalhost ? DEV_FALLBACK_SLUG : "");
 
   // ---------- Role subdomain (admin.localhost, kitchen.atithira.local, …) ----------
+  // Rewrites bare "/" on these hosts to "/<role>" so links keep working.
   if (subdomain && ROLE_SUBDOMAINS.has(subdomain)) {
     if (path.startsWith("/auth/") || path.startsWith("/api/")) {
       return NextResponse.next({ request: { headers } });
@@ -87,16 +102,18 @@ export default function middleware(req: NextRequest) {
     return guardCookie(req, headers, ROLE_GATES[`/${subdomain}`], target);
   }
 
-  // Tenant subdomain in prod
+  // Tenant subdomain in prod (<slug>.atithira.com) — sets the hotel slug
+  // header so customer-facing pages can resolve which hotel they belong to.
   if (!isLocalhost && subdomain) {
     headers.set("x-hotel-slug", subdomain);
   }
 
+  // Public routes (scanner, menu, partner, auth, etc.)
   if (isPublicPath(path)) {
     return NextResponse.next({ request: { headers } });
   }
 
-  // Path-based role guards on the root host (dev convenience)
+  // Path-based role guards on any host.
   for (const [prefix, roles] of Object.entries(ROLE_GATES)) {
     if (path === prefix || path.startsWith(prefix + "/")) {
       return guardCookie(req, headers, roles);
@@ -115,7 +132,8 @@ function guardCookie(
   const access = req.cookies.get("atithira_access")?.value;
   if (!access) {
     const login = new URL("/auth/login", req.url);
-    login.searchParams.set("next", req.nextUrl.pathname);
+    // Preserve where the user wanted to go so we can return them after login.
+    login.searchParams.set("next", req.nextUrl.pathname + req.nextUrl.search);
     return NextResponse.redirect(login);
   }
   if (allowed?.length) headers.set("x-required-roles", allowed.join(","));
@@ -139,5 +157,7 @@ function parseHost(host: string): { isLocalhost: boolean; subdomain: string | nu
     const sub = host.slice(0, -1 - ROOT_DOMAIN.length);
     return { isLocalhost: false, subdomain: sub || null };
   }
+  // Unknown host (Vercel preview, custom domain not matching ROOT_DOMAIN, …).
+  // Treat it like a root host with no subdomain — path-based routing takes over.
   return { isLocalhost: false, subdomain: null };
 }

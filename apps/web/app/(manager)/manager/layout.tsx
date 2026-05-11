@@ -1,7 +1,6 @@
 import { ClipboardList, Bell, Users } from "lucide-react";
-import { redirect } from "next/navigation";
 import { PortalShell } from "@/components/PortalShell";
-import { getSession } from "@/lib/session";
+import { requireRole } from "@/lib/role-guard";
 import { headers } from "next/headers";
 
 const nav = [
@@ -11,8 +10,7 @@ const nav = [
 ];
 
 export default async function ManagerLayout({ children }: { children: React.ReactNode }) {
-  const session = await getSession();
-  if (!session || !["admin", "manager"].includes(session.role)) redirect("/auth/login");
+  const session = await requireRole(["admin", "manager"]);
   const h = await headers();
   return (
     <PortalShell title="Manager" subtitle={h.get("x-hotel-slug") ?? ""} nav={nav} session={session}>

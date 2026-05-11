@@ -1,7 +1,6 @@
 import { LayoutDashboard, UtensilsCrossed, Users, Bed, QrCode, BarChart3, Settings, Store, Grid3x3 } from "lucide-react";
-import { redirect } from "next/navigation";
 import { PortalShell } from "@/components/PortalShell";
-import { getSession } from "@/lib/session";
+import { requireRole } from "@/lib/role-guard";
 import { headers } from "next/headers";
 
 const nav = [
@@ -17,8 +16,7 @@ const nav = [
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await getSession();
-  if (!session || !["admin"].includes(session.role)) redirect("/auth/login");
+  const session = await requireRole(["admin"]);
   const h = await headers();
   const slug = h.get("x-hotel-slug") ?? "";
   return (
