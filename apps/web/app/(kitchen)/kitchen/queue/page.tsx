@@ -29,10 +29,10 @@ export default async function QueuePage() {
     orderNumber: o.orderNumber ?? "",
     status: o.status,
     orderType: o.orderType,
-    customer: { name: o.customer?.name, phone: o.customer?.phone },
+    customer: { name: o.customer?.name ?? undefined, phone: o.customer?.phone ?? undefined },
     location: {
-      tableNumber: o.location?.tableNumber,
-      roomNumber: o.location?.roomNumber,
+      tableNumber: o.location?.tableNumber ?? undefined,
+      roomNumber: o.location?.roomNumber ?? undefined,
     },
     items: o.items.map((i) => ({
       name: i.name,
@@ -46,7 +46,7 @@ export default async function QueuePage() {
       total: o.pricing?.total ?? 0,
     },
     payment: { status: o.payment?.status ?? "pending" },
-    specialInstructions: o.specialInstructions,
+    specialInstructions: o.specialInstructions ?? undefined,
     timeline: {
       placedAt: o.timeline?.placedAt?.toISOString() ?? new Date().toISOString(),
       confirmedAt: o.timeline?.confirmedAt?.toISOString(),

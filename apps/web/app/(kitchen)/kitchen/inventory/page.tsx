@@ -21,7 +21,7 @@ export default async function KitchenInventoryPage() {
     _id: String(i._id),
     itemCode: i.itemCode ?? "",
     name: i.name,
-    description: i.description,
+    description: i.description ?? undefined,
     category: i.category,
     unit: i.unit,
     currentStock: i.currentStock ?? 0,
@@ -30,8 +30,8 @@ export default async function KitchenInventoryPage() {
     reorderLevel: i.reorderLevel ?? 0,
     costPrice: i.costPrice ?? 0,
     status: i.status ?? "in_stock",
-    supplier: i.supplier ? { name: i.supplier.name, contact: i.supplier.contact } : undefined,
-    location: i.location,
+    supplier: i.supplier ? { name: i.supplier.name ?? undefined, contact: i.supplier.contact ?? undefined } : undefined,
+    location: i.location ?? undefined,
     lastRestockedAt: i.lastRestockedAt?.toISOString(),
   }));
 
