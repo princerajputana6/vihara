@@ -5,7 +5,6 @@ import { headers } from "next/headers";
 
 const nav = [
   { label: "Dashboard", href: "/admin", icon: <LayoutDashboard size={16} /> },
-  { label: "Menu", href: "/admin/menu", icon: <UtensilsCrossed size={16} /> },
   { label: "Restaurants", href: "/admin/restaurants", icon: <Store size={16} /> },
   { label: "Tables", href: "/admin/tables", icon: <Grid3x3 size={16} /> },
   { label: "Rooms", href: "/admin/rooms", icon: <Bed size={16} /> },

@@ -1,3 +1,7 @@
 
 # clerk configuration (can include secrets)
 /.clerk/
+
+# Local env (contains secrets)
+.env.local
+.env*.local

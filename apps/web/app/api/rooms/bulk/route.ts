@@ -4,6 +4,7 @@ import { Types } from "mongoose";
 import { connectDb, Room } from "@atithira/database";
 import { getSession } from "@/lib/session";
 import { getActiveHotel } from "@/lib/hotel";
+import { generateQrInProcess } from "@/lib/generateQr";
 
 /**
  * Register many rooms at once. Designed for admins who want to provision a
@@ -136,6 +137,26 @@ export async function POST(req: Request) {
 
   const inserted = toInsert.length > 0 ? await Room.insertMany(toInsert, { ordered: false }) : [];
 
+  // Auto-generate a QR code for every newly created room (in-process, no microservice)
+  const createdBy = session.sub ? new Types.ObjectId(session.sub) : undefined;
+  let qrGenerated = 0;
+  for (const room of inserted) {
+    try {
+      await generateQrInProcess({
+        hotelId,
+        hotelSubdomain: hotel.subdomain,
+        type: "room",
+        referenceType: "Room",
+        referenceId: String(room._id),
+        label: `Room ${room.roomNumber}`,
+        createdBy,
+      });
+      qrGenerated++;
+    } catch {
+      // Non-fatal — room is created, QR can be generated later
+    }
+  }
+
   return NextResponse.json({
     success: true,
     data: {
@@ -143,6 +164,7 @@ export async function POST(req: Request) {
       created: inserted.length,
       skipped: existingSet.size,
       skippedNumbers: Array.from(existingSet),
+      qrGenerated,
     },
   });
 }

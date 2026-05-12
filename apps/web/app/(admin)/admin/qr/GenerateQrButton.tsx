@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, X, Hash, Bed, UtensilsCrossed, BookOpen, Sparkles } from "lucide-react";
+import { Plus, X, Hash, Bed, UtensilsCrossed, BookOpen, Sparkles, Layers, CheckCircle2 } from "lucide-react";
 
 export interface QrOption { id: string; label: string }
 
@@ -11,13 +11,16 @@ export function GenerateQrButton({
   tables,
   rooms,
   restaurants,
+  roomsWithoutQr = 0,
 }: {
   tables: QrOption[];
   rooms: QrOption[];
   restaurants: QrOption[];
+  roomsWithoutQr?: number;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [target, setTarget] = useState<Target>("table");
@@ -97,15 +100,26 @@ export function GenerateQrButton({
 
   return (
     <>
-      <button
-        onClick={() => {
-          reset();
-          setOpen(true);
-        }}
-        className="btn-primary"
-      >
-        <Plus size={16} className="inline mr-1" /> Generate QR
-      </button>
+      <div className="flex items-center gap-2">
+        {roomsWithoutQr > 0 && (
+          <button
+            onClick={() => setBulkOpen(true)}
+            className="btn-secondary"
+          >
+            <Layers size={16} className="inline mr-1" />
+            Generate QR for {roomsWithoutQr} room{roomsWithoutQr > 1 ? "s" : ""}
+          </button>
+        )}
+        <button
+          onClick={() => {
+            reset();
+            setOpen(true);
+          }}
+          className="btn-primary"
+        >
+          <Plus size={16} className="inline mr-1" /> Generate QR
+        </button>
+      </div>
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-sm p-0 sm:p-4" onClick={() => setOpen(false)}>
@@ -198,6 +212,17 @@ export function GenerateQrButton({
           </form>
         </div>
       )}
+
+      {bulkOpen && (
+        <BulkRoomQrDialog
+          roomsWithoutQr={roomsWithoutQr}
+          onClose={() => setBulkOpen(false)}
+          onDone={() => {
+            setBulkOpen(false);
+            router.refresh();
+          }}
+        />
+      )}
     </>
   );
 }
@@ -227,5 +252,115 @@ function TargetCard({
       <span className="text-xs font-medium">{label}</span>
       <span className="text-[10px] text-slate-400">{hint}</span>
     </button>
+  );
+}
+
+/* ─────────────────── Bulk room QR dialog ─────────────────── */
+
+function BulkRoomQrDialog({
+  roomsWithoutQr,
+  onClose,
+  onDone,
+}: {
+  roomsWithoutQr: number;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<{ generated: number; failed: number; total: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function generate() {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/qr/bulk-rooms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error?.message ?? "Bulk QR generation failed");
+      setResult(json.data);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-sm p-0 sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full sm:max-w-md bg-white sm:rounded-2xl shadow-elevated"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+          <div>
+            <h2 className="font-semibold">Bulk Generate Room QRs</h2>
+            <p className="text-xs text-slate-500">
+              {roomsWithoutQr} room{roomsWithoutQr > 1 ? "s" : ""} without a QR code
+            </p>
+          </div>
+          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-700">
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="p-5">
+          {result ? (
+            <div className="text-center py-4">
+              <div className="h-14 w-14 rounded-full bg-emerald-100 text-emerald-700 mx-auto mb-4 flex items-center justify-center">
+                <CheckCircle2 size={28} />
+              </div>
+              <h3 className="font-semibold text-lg text-slate-900 mb-1">Done</h3>
+              <p className="text-slate-600 text-sm">
+                Generated <strong>{result.generated}</strong> QR code{result.generated !== 1 ? "s" : ""}
+                {result.failed > 0 && (
+                  <span className="text-rose-600"> · {result.failed} failed</span>
+                )}
+              </p>
+              <button onClick={onDone} className="btn-primary mt-6 w-full">
+                Close
+              </button>
+            </div>
+          ) : (
+            <>
+              <p className="text-sm text-slate-600 mb-4">
+                This will generate a QR code for every room that doesn&apos;t have one yet.
+                Each QR will be labelled with the room number and linked to that room.
+              </p>
+
+              <div className="rounded-lg bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-700 mb-4">
+                <span className="font-medium">{roomsWithoutQr}</span> room{roomsWithoutQr > 1 ? "s" : ""} will get a QR code
+              </div>
+
+              {error && (
+                <p className="text-sm text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg mb-4">
+                  {error}
+                </p>
+              )}
+
+              <div className="flex gap-2">
+                <button type="button" onClick={onClose} className="btn-secondary flex-1">
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={generate}
+                  disabled={loading}
+                  className="btn-primary flex-1"
+                >
+                  {loading ? "Generating…" : `Generate ${roomsWithoutQr} QR${roomsWithoutQr > 1 ? "s" : ""}`}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

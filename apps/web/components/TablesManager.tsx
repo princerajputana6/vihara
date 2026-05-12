@@ -1,7 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Edit2, Trash2, X, Layers } from "lucide-react";
+import { Plus, Edit2, Trash2, X, Layers, QrCode } from "lucide-react";
+import { useGenerateQr, QrIconButton, BulkQrDialog } from "./QrActions";
 
 export interface TableRow {
   _id: string;
@@ -12,6 +13,8 @@ export interface TableRow {
   section: string;
   capacity: number;
   status: string;
+  qrCodeId?: string | null;     // present means QR exists
+  qrImageUrl?: string | null;   // base64/URL of the QR image
 }
 
 export interface RestaurantOption {
@@ -30,16 +33,8 @@ const STATUS_TAG: Record<string, string> = {
 };
 
 const COMMON_SECTIONS = [
-  "indoor",
-  "outdoor",
-  "terrace",
-  "open",
-  "in-house",
-  "garden",
-  "rooftop",
-  "poolside",
-  "private",
-  "bar",
+  "indoor", "outdoor", "terrace", "open", "in-house",
+  "garden", "rooftop", "poolside", "private", "bar",
 ];
 
 export function TablesManager({
@@ -54,14 +49,18 @@ export function TablesManager({
   const router = useRouter();
   const [openForm, setOpenForm] = useState<null | { mode: "create" } | { mode: "edit"; t: TableRow }>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkQrOpen, setBulkQrOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  // Collect existing section labels for the autocomplete suggestions
+  const { generate: generateQr, loadingId: qrLoadingId, error: qrError, clearError: clearQrError } = useGenerateQr("table");
+
   const sectionSuggestions = useMemo(() => {
     const set = new Set<string>(COMMON_SECTIONS);
     tables.forEach((t) => t.section && set.add(t.section));
     return Array.from(set);
   }, [tables]);
+
+  const tablesWithoutQr = tables.filter((t) => !t.qrCodeId).length;
 
   async function remove(t: TableRow) {
     if (!confirm(`Delete table ${t.tableNumber}? This cannot be undone.`)) return;
@@ -85,7 +84,13 @@ export function TablesManager({
           <h1 className="page-title">Tables</h1>
           <p className="page-subtitle">{tables.length} tables at {hotelName}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
+          {tablesWithoutQr > 0 && (
+            <button onClick={() => setBulkQrOpen(true)} className="btn-secondary">
+              <QrCode size={16} className="inline mr-1" />
+              Generate QR ({tablesWithoutQr})
+            </button>
+          )}
           <button onClick={() => setBulkOpen(true)} className="btn-secondary">
             <Layers size={16} className="inline mr-1" /> Bulk add
           </button>
@@ -94,6 +99,13 @@ export function TablesManager({
           </button>
         </div>
       </div>
+
+      {qrError && (
+        <div className="mb-4 rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-sm text-rose-700 flex items-center justify-between">
+          <span>{qrError}</span>
+          <button onClick={clearQrError} className="ml-2 text-rose-500 hover:text-rose-700"><X size={14} /></button>
+        </div>
+      )}
 
       <div className="card !p-0 overflow-hidden">
         <table className="tbl">
@@ -118,6 +130,15 @@ export function TablesManager({
                 <td>{t.capacity} seats</td>
                 <td><span className={STATUS_TAG[t.status] ?? "tag"}>{t.status.replace(/_/g, " ")}</span></td>
                 <td className="text-right">
+                  <QrIconButton
+                    hasQr={!!t.qrCodeId}
+                    qrImageUrl={t.qrImageUrl}
+                    label={`Table ${t.tableNumber}`}
+                    id={t._id}
+                    entityType="table"
+                    onGenerate={generateQr}
+                    loading={qrLoadingId === t._id}
+                  />
                   <button onClick={() => setOpenForm({ mode: "edit", t })} className="text-slate-500 hover:text-slate-900 p-1.5" title="Edit">
                     <Edit2 size={14} />
                   </button>
@@ -158,6 +179,18 @@ export function TablesManager({
           onClose={() => setBulkOpen(false)}
           onSaved={() => {
             setBulkOpen(false);
+            router.refresh();
+          }}
+        />
+      )}
+
+      {bulkQrOpen && (
+        <BulkQrDialog
+          entityType="table"
+          countWithoutQr={tablesWithoutQr}
+          onClose={() => setBulkQrOpen(false)}
+          onDone={() => {
+            setBulkQrOpen(false);
             router.refresh();
           }}
         />
@@ -346,13 +379,13 @@ function BulkTablesDialog({
 }) {
   const [groups, setGroups] = useState<BulkGroup[]>([makeGroup({ section: "indoor", count: "10", prefix: "T-" })]);
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ created: number; skipped: number; skippedNumbers: string[] } | null>(null);
+  const [result, setResult] = useState<{ created: number; skipped: number; skippedNumbers: string[]; qrGenerated?: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function update(i: number, patch: Partial<BulkGroup>) {
     setGroups((gs) => gs.map((g, idx) => (idx === i ? { ...g, ...patch } : g)));
   }
-  function remove(i: number) {
+  function removeGroup(i: number) {
     setGroups((gs) => gs.filter((_, idx) => idx !== i));
   }
   function add() {
@@ -401,7 +434,7 @@ function BulkTablesDialog({
         <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
           <div>
             <h2 className="font-semibold text-lg">Bulk register tables</h2>
-            <p className="text-xs text-slate-500">Add a row per section — we generate the table numbers.</p>
+            <p className="text-xs text-slate-500">Add a row per section — we generate the table numbers and QR codes.</p>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700"><X size={20} /></button>
         </div>
@@ -413,6 +446,9 @@ function BulkTablesDialog({
             <p className="text-slate-600">
               Created <strong>{result.created}</strong> tables
               {result.skipped > 0 && <> · skipped {result.skipped} duplicate{result.skipped > 1 ? "s" : ""}</>}
+              {result.qrGenerated != null && result.qrGenerated > 0 && (
+                <> · <span className="text-emerald-700">{result.qrGenerated} QR{result.qrGenerated > 1 ? "s" : ""} generated</span></>
+              )}
             </p>
             {result.skippedNumbers.length > 0 && (
               <p className="text-xs text-slate-500 mt-2 break-words">Skipped: {result.skippedNumbers.join(", ")}</p>
@@ -427,7 +463,7 @@ function BulkTablesDialog({
                   <div className="flex items-center justify-between mb-3">
                     <p className="text-sm font-semibold text-slate-700">Group #{i + 1}</p>
                     {groups.length > 1 && (
-                      <button onClick={() => remove(i)} className="text-slate-400 hover:text-rose-600">
+                      <button onClick={() => removeGroup(i)} className="text-slate-400 hover:text-rose-600">
                         <Trash2 size={14} />
                       </button>
                     )}

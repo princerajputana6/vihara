@@ -94,9 +94,7 @@ export function CustomerMenu({
     setErr(null);
     try {
       // 1. Create Atithira order
-      const orderRes = await fetch(
-        `${process.env.NEXT_PUBLIC_ORDER_SERVICE_URL ?? "http://localhost:4002"}/api/orders/guest`,
-        {
+      const orderRes = await fetch("/api/orders/guest", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -106,8 +104,7 @@ export function CustomerMenu({
             customer: { name, phone },
             items: Object.values(cart).map((l) => ({ menuItemId: l.item._id, quantity: l.qty })),
           }),
-        },
-      );
+        });
       const orderJson = await orderRes.json();
       if (!orderJson.success) throw new Error(orderJson.error?.message ?? "Order failed");
       const order = orderJson.data.order as { _id: string; orderNumber: string; pricing: { total: number } };

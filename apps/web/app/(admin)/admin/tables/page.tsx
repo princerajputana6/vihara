@@ -1,4 +1,4 @@
-import { connectDb, Table, Restaurant } from "@atithira/database";
+import { connectDb, Table, Restaurant, QrCode } from "@atithira/database";
 import { getActiveHotel } from "@/lib/hotel";
 import { TablesManager, type TableRow, type RestaurantOption } from "@/components/TablesManager";
 
@@ -10,8 +10,14 @@ interface RawTable {
   section: string;
   capacity: number;
   status: string;
+  qrCodeId?: unknown;
 }
 interface RawResto { _id: unknown; name: string }
+interface RawQr {
+  _id: unknown;
+  referenceId?: unknown;
+  qrImageUrl?: string | null;
+}
 
 export default async function TablesPage() {
   const hotel = await getActiveHotel();
@@ -20,7 +26,7 @@ export default async function TablesPage() {
   const [tableDocs, restDocs] = hotel
     ? await Promise.all([
         Table.find({ hotelId: hotel._id })
-          .select("tableNumber restaurantId floor section capacity status")
+          .select("tableNumber restaurantId floor section capacity status qrCodeId")
           .sort({ section: 1, tableNumber: 1 })
           .lean<RawTable[]>()
           .exec(),
@@ -32,11 +38,23 @@ export default async function TablesPage() {
       ])
     : [[], []];
 
+  // Fetch QR images for tables that have a qrCodeId
+  const tableIds = tableDocs.map((t) => String(t._id));
+  const qrDocs = hotel && tableIds.length
+    ? await QrCode.find({ hotelId: hotel._id, referenceType: "Table", referenceId: { $in: tableIds } })
+        .select("referenceId qrImageUrl")
+        .lean<RawQr[]>()
+        .exec()
+    : [];
+
+  const qrByTableId = new Map(qrDocs.map((q) => [String(q.referenceId), q]));
+
   const restaurants: RestaurantOption[] = restDocs.map((r) => ({ _id: String(r._id), name: r.name }));
   const restMap = new Map(restaurants.map((r) => [r._id, r.name]));
 
   const tables: TableRow[] = tableDocs.map((t) => {
     const restId = t.restaurantId ? String(t.restaurantId) : undefined;
+    const qr = qrByTableId.get(String(t._id));
     return {
       _id: String(t._id),
       tableNumber: t.tableNumber,
@@ -46,6 +64,8 @@ export default async function TablesPage() {
       section: t.section,
       capacity: t.capacity,
       status: t.status,
+      qrCodeId: t.qrCodeId ? String(t.qrCodeId) : (qr ? String(qr._id) : null),
+      qrImageUrl: qr?.qrImageUrl ?? null,
     };
   });
 

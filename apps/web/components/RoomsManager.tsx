@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Edit2, Trash2, X, Layers, ChevronDown } from "lucide-react";
+import { Plus, Edit2, Trash2, X, Layers, ChevronDown, QrCode } from "lucide-react";
+import { useGenerateQr, QrIconButton, BulkQrDialog } from "./QrActions";
 
 export interface RoomRow {
   _id: string;
@@ -12,6 +13,8 @@ export interface RoomRow {
   pricing?: { basePrice?: number; extraPersonCharge?: number };
   capacity?: { adults?: number; children?: number };
   amenities?: string[];
+  qrCode?: string | null;       // short code — present means QR exists
+  qrImageUrl?: string | null;   // base64/URL of the QR image
 }
 
 const STATUS_TAG: Record<string, string> = {
@@ -36,12 +39,17 @@ export function RoomsManager({
   const router = useRouter();
   const [openForm, setOpenForm] = useState<null | { mode: "create" } | { mode: "edit"; room: RoomRow }>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkQrOpen, setBulkQrOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  const { generate: generateQr, loadingId: qrLoadingId, error: qrError, clearError: clearQrError } = useGenerateQr("room");
 
   const counts = rooms.reduce<Record<string, number>>((a, r) => {
     a[r.status] = (a[r.status] ?? 0) + 1;
     return a;
   }, {});
+
+  const roomsWithoutQr = rooms.filter((r) => !r.qrCode).length;
 
   async function remove(room: RoomRow) {
     if (!confirm(`Delete room ${room.roomNumber}? This cannot be undone.`)) return;
@@ -65,7 +73,13 @@ export function RoomsManager({
           <h1 className="page-title">Rooms</h1>
           <p className="page-subtitle">{rooms.length} rooms at {hotelName}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
+          {roomsWithoutQr > 0 && (
+            <button onClick={() => setBulkQrOpen(true)} className="btn-secondary">
+              <QrCode size={16} className="inline mr-1" />
+              Generate QR ({roomsWithoutQr})
+            </button>
+          )}
           <button onClick={() => setBulkOpen(true)} className="btn-secondary">
             <Layers size={16} className="inline mr-1" /> Bulk add
           </button>
@@ -74,6 +88,13 @@ export function RoomsManager({
           </button>
         </div>
       </div>
+
+      {qrError && (
+        <div className="mb-4 rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-sm text-rose-700 flex items-center justify-between">
+          <span>{qrError}</span>
+          <button onClick={clearQrError} className="ml-2 text-rose-500 hover:text-rose-700"><X size={14} /></button>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
         {["available", "occupied", "reserved", "cleaning", "maintenance"].map((s) => (
@@ -107,6 +128,15 @@ export function RoomsManager({
                 <td>{r.pricing?.basePrice ? `₹${r.pricing.basePrice.toLocaleString("en-IN")}` : <span className="text-slate-400">not set</span>}</td>
                 <td><span className={STATUS_TAG[r.status] ?? "tag"}>{r.status}</span></td>
                 <td className="text-right">
+                  <QrIconButton
+                    hasQr={!!r.qrCode}
+                    qrImageUrl={r.qrImageUrl}
+                    label={`Room ${r.roomNumber}`}
+                    id={r._id}
+                    entityType="room"
+                    onGenerate={generateQr}
+                    loading={qrLoadingId === r._id}
+                  />
                   <button onClick={() => setOpenForm({ mode: "edit", room: r })} className="text-slate-500 hover:text-slate-900 p-1.5" title="Edit">
                     <Edit2 size={14} />
                   </button>
@@ -143,6 +173,18 @@ export function RoomsManager({
           onClose={() => setBulkOpen(false)}
           onSaved={() => {
             setBulkOpen(false);
+            router.refresh();
+          }}
+        />
+      )}
+
+      {bulkQrOpen && (
+        <BulkQrDialog
+          entityType="room"
+          countWithoutQr={roomsWithoutQr}
+          onClose={() => setBulkQrOpen(false)}
+          onDone={() => {
+            setBulkQrOpen(false);
             router.refresh();
           }}
         />
@@ -195,7 +237,6 @@ function RoomFormDialog({
         floor: form.floor ? Number(form.floor) : undefined,
         status: form.status,
       };
-      // Advanced — only send if user expanded the section
       if (showAdvanced) {
         payload.capacity = { adults: Number(form.adults) || 1, children: Number(form.children) || 0 };
         payload.basePrice = form.basePrice ? Number(form.basePrice) : undefined;
@@ -234,7 +275,7 @@ function RoomFormDialog({
 
         <div className="p-5 space-y-4">
           <p className="text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-lg px-3 py-2">
-            Just register the room. You can fill in pricing, capacity and amenities later from the row's edit action.
+            Just register the room. You can fill in pricing, capacity and amenities later from the row&apos;s edit action.
           </p>
 
           <div className="grid grid-cols-2 gap-3">
@@ -313,12 +354,12 @@ function RoomFormDialog({
 /* ───────────────────────── Bulk dialog ───────────────────────── */
 
 interface BulkGroup {
-  floorLabel: string;       // free-form, used in pattern token {floor}
-  floor: string;            // numeric floor (optional)
+  floorLabel: string;
+  floor: string;
   count: string;
   startAt: string;
   pad: string;
-  pattern: string;          // default "{floor}{seq}"
+  pattern: string;
   roomType: (typeof ROOM_TYPES)[number];
 }
 
@@ -342,7 +383,7 @@ function previewNumbers(g: BulkGroup): string[] {
   const floorToken = g.floorLabel || g.floor || "";
   const pattern = g.pattern || "{floor}{seq}";
   const out: string[] = [];
-  const limit = Math.min(count, 6); // preview up to 6
+  const limit = Math.min(count, 6);
   for (let i = 0; i < limit; i++) {
     const seq = String(start + i).padStart(pad, "0");
     out.push(pattern.replace("{floor}", floorToken).replace("{seq}", seq));
@@ -364,13 +405,13 @@ function BulkRoomsDialog({
     makeGroup({ floorLabel: "2", floor: "2", count: "6" }),
   ]);
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ created: number; skipped: number; skippedNumbers: string[] } | null>(null);
+  const [result, setResult] = useState<{ created: number; skipped: number; skippedNumbers: string[]; qrGenerated?: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function update(i: number, patch: Partial<BulkGroup>) {
     setGroups((gs) => gs.map((g, idx) => (idx === i ? { ...g, ...patch } : g)));
   }
-  function remove(i: number) {
+  function removeGroup(i: number) {
     setGroups((gs) => gs.filter((_, idx) => idx !== i));
   }
   function add() {
@@ -418,7 +459,7 @@ function BulkRoomsDialog({
         <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
           <div>
             <h2 className="font-semibold text-lg">Bulk register rooms</h2>
-            <p className="text-xs text-slate-500">Add a row per floor — we generate the room numbers.</p>
+            <p className="text-xs text-slate-500">Add a row per floor — we generate the room numbers and QR codes.</p>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700"><X size={20} /></button>
         </div>
@@ -430,6 +471,9 @@ function BulkRoomsDialog({
             <p className="text-slate-600">
               Created <strong>{result.created}</strong> rooms
               {result.skipped > 0 && <> · skipped {result.skipped} duplicate{result.skipped > 1 ? "s" : ""}</>}
+              {result.qrGenerated != null && result.qrGenerated > 0 && (
+                <> · <span className="text-emerald-700">{result.qrGenerated} QR{result.qrGenerated > 1 ? "s" : ""} generated</span></>
+              )}
             </p>
             {result.skippedNumbers.length > 0 && (
               <p className="text-xs text-slate-500 mt-2 break-words">Skipped: {result.skippedNumbers.join(", ")}</p>
@@ -444,7 +488,7 @@ function BulkRoomsDialog({
                   <div className="flex items-center justify-between mb-3">
                     <p className="text-sm font-semibold text-slate-700">Floor #{i + 1}</p>
                     {groups.length > 1 && (
-                      <button onClick={() => remove(i)} className="text-slate-400 hover:text-rose-600">
+                      <button onClick={() => removeGroup(i)} className="text-slate-400 hover:text-rose-600">
                         <Trash2 size={14} />
                       </button>
                     )}

@@ -23,12 +23,9 @@ export function AddStaffButton() {
     setLoading(true);
     setError(null);
     try {
-      // We need hotelId — auth-service reads it from JWT, but this route requires hotelId in body.
-      // Use the /api/auth/me data via existing cookie session (server reads JWT, the proxy forwards token).
-      // For simplicity here we send a placeholder; auth-service will validate via JWT.
       const meRes = await fetch("/api/auth/me");
       const me = await meRes.json();
-      const hotelId = me?.data?.payload?.hotelId;
+      const hotelId = me?.data?.user?.hotelId;
       if (!hotelId) throw new Error("No hotel context — sign in as a hotel admin.");
 
       const r = await fetch("/api/auth/register-staff", {

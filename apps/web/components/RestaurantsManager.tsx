@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Edit2, Trash2, X, UtensilsCrossed } from "lucide-react";
+import { Plus, Edit2, Trash2, X, UtensilsCrossed, BookOpen } from "lucide-react";
 
 export interface RestaurantRow {
   _id: string;
@@ -87,6 +87,13 @@ export function RestaurantsManager({
                 {r.phone && <span>{r.phone}</span>}
               </div>
               <div className="flex items-center gap-1">
+                <a
+                  href={`/admin/restaurants/${r._id}/menu`}
+                  className="text-slate-500 hover:text-brand-600 p-1.5 flex items-center gap-1 text-xs font-medium"
+                  title="Manage menu"
+                >
+                  <BookOpen size={14} /> Menu
+                </a>
                 <button onClick={() => setOpenForm({ mode: "edit", r })} className="text-slate-500 hover:text-slate-900 p-1.5" title="Edit">
                   <Edit2 size={14} />
                 </button>

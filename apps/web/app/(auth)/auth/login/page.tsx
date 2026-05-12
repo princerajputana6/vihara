@@ -38,6 +38,11 @@ function LoginForm() {
   const router = useRouter();
   const search = useSearchParams();
   const next = search.get("next");
+
+  const superadminEmail = process.env.NEXT_PUBLIC_SUPERADMIN_EMAIL ?? "";
+  const superadminPassword = process.env.NEXT_PUBLIC_SUPERADMIN_PASSWORD ?? "";
+  const demoAdminEmail = process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL ?? "";
+  const demoAdminPassword = process.env.NEXT_PUBLIC_DEMO_ADMIN_PASSWORD ?? "";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -137,27 +142,33 @@ function LoginForm() {
         </button>
       </form>
 
+      {(superadminEmail || demoAdminEmail) && (
       <div className="mt-8 pt-6 border-t border-slate-200">
         <p className="text-xs font-semibold text-slate-600 mb-2">Demo credentials</p>
         <div className="grid grid-cols-1 gap-2">
+          {superadminEmail && superadminPassword && (
           <button
             type="button"
-            onClick={() => fillCreds("superadmin@atithira.com", "Atithira@SuperAdmin2026")}
+            onClick={() => fillCreds(superadminEmail, superadminPassword)}
             className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 hover:border-brand-300 hover:bg-brand-50/30 transition"
           >
-            <span><span className="font-medium text-slate-900">SuperAdmin</span> · superadmin@atithira.com</span>
+            <span><span className="font-medium text-slate-900">SuperAdmin</span> · {superadminEmail}</span>
             <span className="text-brand-600 font-medium">Use →</span>
           </button>
+          )}
+          {demoAdminEmail && demoAdminPassword && (
           <button
             type="button"
-            onClick={() => fillCreds("admin@demo.atithira.com", "Demo@Admin2026")}
+            onClick={() => fillCreds(demoAdminEmail, demoAdminPassword)}
             className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 hover:border-brand-300 hover:bg-brand-50/30 transition"
           >
-            <span><span className="font-medium text-slate-900">Hotel Admin</span> · admin@demo.atithira.com</span>
+            <span><span className="font-medium text-slate-900">Hotel Admin</span> · {demoAdminEmail}</span>
             <span className="text-brand-600 font-medium">Use →</span>
           </button>
+          )}
         </div>
       </div>
+      )}
 
       <p className="text-xs text-slate-500 text-center mt-6">
         Want to list your hotel or restaurant?{" "}

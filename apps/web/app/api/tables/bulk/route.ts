@@ -4,6 +4,7 @@ import { Types } from "mongoose";
 import { connectDb, Table } from "@atithira/database";
 import { getSession } from "@/lib/session";
 import { getActiveHotel } from "@/lib/hotel";
+import { generateQrInProcess } from "@/lib/generateQr";
 
 /**
  * Register many tables in one call. Useful when setting up a restaurant
@@ -114,6 +115,26 @@ export async function POST(req: Request) {
 
   const inserted = toInsert.length > 0 ? await Table.insertMany(toInsert, { ordered: false }) : [];
 
+  // Auto-generate a QR code for every newly created table (in-process, no microservice)
+  const createdBy = session.sub ? new Types.ObjectId(session.sub) : undefined;
+  let qrGenerated = 0;
+  for (const table of inserted) {
+    try {
+      await generateQrInProcess({
+        hotelId,
+        hotelSubdomain: hotel.subdomain,
+        type: "table",
+        referenceType: "Table",
+        referenceId: String(table._id),
+        label: `Table ${table.tableNumber}`,
+        createdBy,
+      });
+      qrGenerated++;
+    } catch {
+      // Non-fatal — table is created, QR can be generated later
+    }
+  }
+
   return NextResponse.json({
     success: true,
     data: {
@@ -121,6 +142,7 @@ export async function POST(req: Request) {
       created: inserted.length,
       skipped: existingSet.size,
       skippedNumbers: Array.from(existingSet),
+      qrGenerated,
     },
   });
 }

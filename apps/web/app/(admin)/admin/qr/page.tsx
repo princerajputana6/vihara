@@ -16,7 +16,7 @@ interface QrRow {
   createdAt: string;
 }
 interface RawTable { _id: unknown; tableNumber: string }
-interface RawRoom { _id: unknown; roomNumber: string; roomType?: string }
+interface RawRoom { _id: unknown; roomNumber: string; roomType?: string; qrCode?: string | null }
 interface RawResto { _id: unknown; name: string }
 
 export default async function QrPage() {
@@ -27,7 +27,7 @@ export default async function QrPage() {
     ? await Promise.all([
         QrCode.find({ hotelId: hotel._id }).sort({ createdAt: -1 }).lean<QrRow[]>().exec(),
         Table.find({ hotelId: hotel._id, isActive: true }).select("_id tableNumber").sort({ tableNumber: 1 }).lean<RawTable[]>().exec(),
-        Room.find({ hotelId: hotel._id, isActive: true }).select("_id roomNumber roomType").sort({ roomNumber: 1 }).lean<RawRoom[]>().exec(),
+        Room.find({ hotelId: hotel._id, isActive: true }).select("_id roomNumber roomType qrCode").sort({ roomNumber: 1 }).lean<RawRoom[]>().exec(),
         Restaurant.find({ hotelId: hotel._id, isActive: true }).select("_id name").sort({ name: 1 }).lean<RawResto[]>().exec(),
       ])
     : [[], [], [], []];
@@ -39,6 +39,9 @@ export default async function QrPage() {
   }));
   const restOpts: QrOption[] = restaurants.map((r) => ({ id: String(r._id), label: r.name }));
 
+  // Rooms that don't have a QR yet — used to show the bulk generate button
+  const roomsWithoutQr = rooms.filter((r) => !r.qrCode).length;
+
   return (
     <div>
       <div className="page-header">
@@ -46,7 +49,12 @@ export default async function QrPage() {
           <h1 className="page-title">QR Codes</h1>
           <p className="page-subtitle">{qrs.length} active codes for tables, rooms, restaurants and menus</p>
         </div>
-        <GenerateQrButton tables={tableOpts} rooms={roomOpts} restaurants={restOpts} />
+        <GenerateQrButton
+          tables={tableOpts}
+          rooms={roomOpts}
+          restaurants={restOpts}
+          roomsWithoutQr={roomsWithoutQr}
+        />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
