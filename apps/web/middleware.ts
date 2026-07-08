@@ -55,6 +55,7 @@ const PUBLIC_PATHS = new Set([
 function isPublicPath(path: string): boolean {
   if (PUBLIC_PATHS.has(path)) return true;
   if (path.startsWith("/auth/")) return true;
+  if (path === "/scan" || path.startsWith("/scan")) return true;
   if (path.startsWith("/menu")) return true;
   if (path.startsWith("/partner")) return true;
   if (path.startsWith("/api/qr/")) return true;

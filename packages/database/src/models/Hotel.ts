@@ -33,6 +33,67 @@ const HotelSchema = new Schema(
     images: { type: [String], default: [] },
     primaryColor: { type: String, default: "#D4A24C" },
 
+    /**
+     * Per-tenant customizable storefront / landing page. All optional —
+     * the public page applies defaults so existing tenants render fine.
+     * Edited from /admin/appearance, served via menu-service `by-slug`.
+     */
+    landing: {
+      published: { type: Boolean, default: true },
+      // ordered list of section keys controlling render order on the page
+      sections: {
+        type: [String],
+        default: ["hero", "featured", "menu", "about", "gallery", "hours", "contact"],
+      },
+      theme: {
+        primaryColor: { type: String, default: "#D4A24C" },
+        accentColor: { type: String, default: "#0F172A" },
+        mode: { type: String, enum: ["light", "dark"], default: "light" },
+        font: { type: String, default: "Inter" },
+      },
+      hero: {
+        headline: { type: String, default: "" },
+        subtext: { type: String, default: "" },
+        bannerImage: { type: String, default: "" },
+        ctaLabel: { type: String, default: "Order now" },
+        overlayOpacity: { type: Number, default: 0.45, min: 0, max: 1 },
+      },
+      about: {
+        enabled: { type: Boolean, default: true },
+        title: { type: String, default: "About us" },
+        body: { type: String, default: "" },
+        image: { type: String, default: "" },
+      },
+      gallery: {
+        enabled: { type: Boolean, default: false },
+        images: { type: [String], default: [] },
+      },
+      featured: {
+        enabled: { type: Boolean, default: true },
+        title: { type: String, default: "Chef's picks" },
+        itemIds: { type: [Schema.Types.ObjectId], ref: "MenuItem", default: [] },
+      },
+      hours: {
+        enabled: { type: Boolean, default: true },
+      },
+      social: {
+        instagram: { type: String, default: "" },
+        facebook: { type: String, default: "" },
+        whatsapp: { type: String, default: "" },
+        website: { type: String, default: "" },
+      },
+      contact: {
+        enabled: { type: Boolean, default: true },
+        showMap: { type: Boolean, default: false },
+      },
+      ordering: {
+        dineIn: { type: Boolean, default: true },
+        takeaway: { type: Boolean, default: true },
+        delivery: { type: Boolean, default: false },
+        showScanCta: { type: Boolean, default: true },
+      },
+    },
+
     totalRooms: { type: Number, default: 0 },
     roomTypes: [
       {

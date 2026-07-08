@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, AlertCircle, KeyRound, Loader2 } from "lucide-react";
+import { motion } from "@/components/motion";
 
 /**
  * Wraps html5-qrcode in a friendly scanner UI. Accepts:
@@ -93,17 +94,36 @@ export function QrScanner() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-amber-50/30 flex flex-col">
-      <header className="pt-10 pb-4 px-6 text-center">
+      <motion.header
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="pt-10 pb-4 px-6 text-center"
+      >
         <p className="font-display text-4xl text-slate-900 tracking-tight">
-          <span className="text-brand-600">Ser</span>vio
+          <span className="text-brand-600">Ati</span>thira
         </p>
-        <p className="text-sm text-slate-500 mt-1">Scan to view menu & order</p>
-      </header>
+        <p className="text-sm text-slate-500 mt-1">Scan to view menu &amp; order</p>
+      </motion.header>
 
       <main className="flex-1 max-w-md w-full mx-auto px-5 pb-10">
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-elevated overflow-hidden">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-2xl border border-slate-200 bg-white shadow-elevated overflow-hidden"
+        >
           <div className="aspect-square bg-slate-900 relative">
             <div ref={wrapRef} className="absolute inset-0" />
+            {permission === "running" && (
+              <motion.div
+                aria-hidden
+                className="pointer-events-none absolute left-8 right-8 h-0.5 bg-brand-400/80 shadow-[0_0_12px_2px_rgba(212,162,76,0.6)]"
+                initial={{ top: "2rem" }}
+                animate={{ top: ["2rem", "calc(100% - 2rem)", "2rem"] }}
+                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              />
+            )}
             {permission !== "running" && (
               <div className="absolute inset-0 flex flex-col items-center justify-center text-white/80 gap-3 px-6 text-center">
                 {permission === "starting" && (
@@ -134,7 +154,7 @@ export function QrScanner() {
           <div className="p-4 text-center text-xs text-slate-500 border-t border-slate-100">
             Point your camera at the QR code on your table or in your room.
           </div>
-        </div>
+        </motion.div>
 
         <div className="mt-6">
           <p className="text-xs uppercase tracking-wide text-slate-400 font-semibold mb-2 text-center">

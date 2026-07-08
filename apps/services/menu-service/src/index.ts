@@ -25,7 +25,7 @@ router.get(
     const hotel = await Hotel.findOne({
       $or: [{ slug: hotelSlug }, { subdomain: hotelSlug }],
     })
-      .select("_id name slug logo primaryColor settings")
+      .select("_id name slug subdomain type logo images primaryColor contact address settings landing")
       .lean()
       .exec();
     if (!hotel) throw NotFound("Hotel not found");
@@ -155,6 +155,136 @@ router.get(
       .lean()
       .exec();
     return ok(res, cats);
+  }),
+);
+
+// ---------- Landing page customization (admin only) ----------
+const landingSchema = z.object({
+  published: z.boolean().optional(),
+  sections: z.array(z.string()).optional(),
+  theme: z
+    .object({
+      primaryColor: z.string().optional(),
+      accentColor: z.string().optional(),
+      mode: z.enum(["light", "dark"]).optional(),
+      font: z.string().optional(),
+    })
+    .optional(),
+  hero: z
+    .object({
+      headline: z.string().optional(),
+      subtext: z.string().optional(),
+      bannerImage: z.string().optional(),
+      ctaLabel: z.string().optional(),
+      overlayOpacity: z.number().min(0).max(1).optional(),
+    })
+    .optional(),
+  about: z
+    .object({
+      enabled: z.boolean().optional(),
+      title: z.string().optional(),
+      body: z.string().optional(),
+      image: z.string().optional(),
+    })
+    .optional(),
+  gallery: z
+    .object({ enabled: z.boolean().optional(), images: z.array(z.string()).optional() })
+    .optional(),
+  featured: z
+    .object({
+      enabled: z.boolean().optional(),
+      title: z.string().optional(),
+      itemIds: z.array(z.string()).optional(),
+    })
+    .optional(),
+  hours: z.object({ enabled: z.boolean().optional() }).optional(),
+  social: z
+    .object({
+      instagram: z.string().optional(),
+      facebook: z.string().optional(),
+      whatsapp: z.string().optional(),
+      website: z.string().optional(),
+    })
+    .optional(),
+  contact: z.object({ enabled: z.boolean().optional(), showMap: z.boolean().optional() }).optional(),
+  ordering: z
+    .object({
+      dineIn: z.boolean().optional(),
+      takeaway: z.boolean().optional(),
+      delivery: z.boolean().optional(),
+      showScanCta: z.boolean().optional(),
+    })
+    .optional(),
+});
+
+// Read the current tenant's landing config + branding (for the customizer).
+router.get(
+  "/api/menu/landing",
+  requireAuth(["admin"]),
+  requireHotel,
+  asyncHandler(async (req, res) => {
+    const hotel = await Hotel.findById(req.user!.hotelId!)
+      .select("_id name slug subdomain logo primaryColor landing")
+      .lean()
+      .exec();
+    if (!hotel) throw NotFound("Hotel not found");
+    return ok(res, hotel);
+  }),
+);
+
+router.put(
+  "/api/menu/landing",
+  requireAuth(["admin"]),
+  requireHotel,
+  asyncHandler(async (req, res) => {
+    const parsed = landingSchema.safeParse(req.body);
+    if (!parsed.success) throw BadRequest("Invalid input", parsed.error.flatten());
+    const data = parsed.data;
+
+    // Coerce featured itemIds to ObjectIds, dropping anything invalid.
+    const featured = data.featured
+      ? {
+          ...data.featured,
+          itemIds: (data.featured.itemIds ?? [])
+            .filter((id) => Types.ObjectId.isValid(id))
+            .map((id) => new Types.ObjectId(id)),
+        }
+      : undefined;
+
+    // Build a $set with dotted paths so we only touch provided fields and
+    // never wipe unrelated landing sub-fields.
+    const set: Record<string, unknown> = {};
+    const assign = (prefix: string, obj?: Record<string, unknown>) => {
+      if (!obj) return;
+      for (const [k, v] of Object.entries(obj)) {
+        if (v !== undefined) set[`${prefix}.${k}`] = v;
+      }
+    };
+    if (data.published !== undefined) set["landing.published"] = data.published;
+    if (data.sections !== undefined) set["landing.sections"] = data.sections;
+    assign("landing.theme", data.theme);
+    assign("landing.hero", data.hero);
+    assign("landing.about", data.about);
+    assign("landing.gallery", data.gallery);
+    assign("landing.featured", featured as Record<string, unknown> | undefined);
+    assign("landing.hours", data.hours);
+    assign("landing.social", data.social);
+    assign("landing.contact", data.contact);
+    assign("landing.ordering", data.ordering);
+
+    // Keep the top-level primaryColor in sync with the theme for legacy reads.
+    if (data.theme?.primaryColor) set["primaryColor"] = data.theme.primaryColor;
+
+    const hotel = await Hotel.findByIdAndUpdate(
+      req.user!.hotelId!,
+      { $set: set },
+      { new: true },
+    )
+      .select("_id name slug landing primaryColor")
+      .lean()
+      .exec();
+    if (!hotel) throw NotFound("Hotel not found");
+    return ok(res, hotel);
   }),
 );
 

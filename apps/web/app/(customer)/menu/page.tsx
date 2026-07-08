@@ -34,13 +34,13 @@ interface QrResolved {
 export default async function MenuPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const sp = await searchParams;
   const qr = sp.qr;
-  if (!qr) redirect("/");
+  if (!qr) redirect("/scan");
 
   let qrData: QrResolved | null = null;
   try {
     qrData = await callService<QrResolved>("qr", `/api/qr/resolve/${encodeURIComponent(qr)}`);
   } catch {
-    redirect("/?invalid=1");
+    redirect("/scan?invalid=1");
   }
 
   const slug = qrData!.hotel?.slug ?? qrData!.hotel?.subdomain;

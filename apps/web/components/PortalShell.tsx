@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LogOut, Bell } from "lucide-react";
 import type { JwtAccessPayload } from "@atithira/shared-types";
 import { NavLink } from "./NavLink";
+import { MotionPage } from "./motion";
 
 export interface PortalNavItem {
   label: string;
@@ -28,7 +29,7 @@ export function PortalShell({ title, subtitle, nav, session, children }: Props) 
         <div className="px-5 py-5 border-b border-slate-200">
           <Link href="/" className="block">
             <p className="font-display text-2xl text-slate-900 tracking-tight">
-              <span className="text-brand-600">Ser</span>vio
+              <span className="text-brand-600">Ati</span>thira
             </p>
             <p className="text-xs text-slate-500 mt-0.5">{title}</p>
             {subtitle && <p className="text-[11px] text-slate-400 mt-0.5 truncate">{subtitle}</p>}
@@ -74,7 +75,7 @@ export function PortalShell({ title, subtitle, nav, session, children }: Props) 
             </button>
           </div>
         </header>
-        <div className="p-6 lg:p-8 max-w-[1400px]">{children}</div>
+        <MotionPage className="p-6 lg:p-8 max-w-[1400px]">{children}</MotionPage>
       </main>
     </div>
   );

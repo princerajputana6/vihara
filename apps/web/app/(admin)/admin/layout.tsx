@@ -1,4 +1,4 @@
-import { LayoutDashboard, UtensilsCrossed, Users, Bed, QrCode, BarChart3, Settings, Store, Grid3x3 } from "lucide-react";
+import { LayoutDashboard, UtensilsCrossed, Users, Bed, QrCode, BarChart3, Settings, Store, Grid3x3, Palette } from "lucide-react";
 import { PortalShell } from "@/components/PortalShell";
 import { requireRole } from "@/lib/role-guard";
 import { headers } from "next/headers";
@@ -10,6 +10,7 @@ const nav = [
   { label: "Rooms", href: "/admin/rooms", icon: <Bed size={16} /> },
   { label: "Staff", href: "/admin/staff", icon: <Users size={16} /> },
   { label: "QR Codes", href: "/admin/qr", icon: <QrCode size={16} /> },
+  { label: "Appearance", href: "/admin/appearance", icon: <Palette size={16} /> },
   { label: "Reports", href: "/admin/reports", icon: <BarChart3 size={16} /> },
   { label: "Settings", href: "/admin/settings", icon: <Settings size={16} /> },
 ];

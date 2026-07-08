@@ -22,7 +22,7 @@ export interface GenerateQrInput {
 
 export async function generateQrInProcess(input: GenerateQrInput) {
   const code = randomBytes(4).toString("hex");
-  const rootDomain = process.env.ROOT_DOMAIN ?? "servio.local";
+  const rootDomain = process.env.ROOT_DOMAIN ?? "atithira.local";
   const url = `http://${input.hotelSubdomain}.${rootDomain}:3000/?qr=${code}`;
   const dataUrl = await QRCode.toDataURL(url, { errorCorrectionLevel: "M", width: 512, margin: 2 });
 

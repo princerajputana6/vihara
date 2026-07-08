@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { MotionProviders } from "@/components/motion/Providers";
 
 export const metadata: Metadata = {
   title: "Atithira — Hotel & Restaurant ERP",
@@ -17,7 +18,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <MotionProviders>{children}</MotionProviders>
+      </body>
     </html>
   );
 }
